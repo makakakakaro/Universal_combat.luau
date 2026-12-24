@@ -451,8 +451,14 @@ local function play_sound_safe(snd, ids, pitch)
 	end)
 end
 
-local function play_bye_voice() play_sound_safe(sfx_bye, bye_ids, 0.78) end
-local function play_swoosh() play_sound_safe(sfx_swoosh, swoosh_ids, 1.05) end
+local function play_bye_voice()
+	play_sound_safe(sfx_bye, bye_ids, 0.78)
+end
+
+local function play_swoosh()
+	play_sound_safe(sfx_swoosh, swoosh_ids, 1.05)
+end
+
 local function play_slider_scrub(ratio)
 	local now = os.clock() * 1000
 	if (now - STATE.last_scrub_ms) < 42 then return end
@@ -1528,73 +1534,22 @@ local function draw_ring_arrow_outline(center, angle_rad, ring_radius, color)
 	arrow_used += 1
 	local frame = arrow_pool[arrow_used]
 	if not frame then
-		frame = Instance.new("Frame")
-		frame.Name = "ZenleRadarArrow"
-		frame.Size = UDim2.fromOffset(28, 28)
-		frame.AnchorPoint = Vector2.new(0.5, 0.5)
-		frame.BackgroundTransparency = 1
-		frame.ZIndex = 24
-		frame.Parent = esp_layer
-
-		local img = Instance.new("ImageLabel")
-		img.Name = "ArrowSprite"
-		img.Size = UDim2.fromScale(1, 1)
-		img.AnchorPoint = Vector2.new(0.5, 0.5)
-		img.Position = UDim2.fromScale(0.5, 0.5)
-		img.BackgroundTransparency = 1
-		img.ScaleType = Enum.ScaleType.Fit
-		img.Image = RADAR_ARROW_IMAGE
-		img.ZIndex = 25
-		img.Parent = frame
-
-		-- Векторный шеврон с носом вверх (0°): всегда виден без внешнего PNG
-		local fb_left = Instance.new("Frame")
-		fb_left.Name = "FbLeft"
-		fb_left.AnchorPoint = Vector2.new(0.5, 0.5)
-		fb_left.Position = UDim2.fromOffset(9, 15)
-		fb_left.Size = UDim2.fromOffset(4, 18)
-		fb_left.Rotation = 30
-		fb_left.BorderSizePixel = 0
-		fb_left.ZIndex = 25
-		fb_left.Parent = frame
-		Instance.new("UICorner", fb_left).CornerRadius = UDim.new(1, 0)
-
-		local fb_right = Instance.new("Frame")
-		fb_right.Name = "FbRight"
-		fb_right.AnchorPoint = Vector2.new(0.5, 0.5)
-		fb_right.Position = UDim2.fromOffset(19, 15)
-		fb_right.Size = UDim2.fromOffset(4, 18)
-		fb_right.Rotation = -30
-		fb_right.BorderSizePixel = 0
-		fb_right.ZIndex = 25
-		fb_right.Parent = frame
-		Instance.new("UICorner", fb_right).CornerRadius = UDim.new(1, 0)
-
-		local fb_tip = Instance.new("Frame")
-		fb_tip.Name = "FbTip"
-		fb_tip.AnchorPoint = Vector2.new(0.5, 0.5)
-		fb_tip.Position = UDim2.fromOffset(14, 7)
-		fb_tip.Size = UDim2.fromOffset(6, 6)
-		fb_tip.Rotation = 45
-		fb_tip.BorderSizePixel = 0
-		fb_tip.ZIndex = 26
-		fb_tip.Parent = frame
-		Instance.new("UICorner", fb_tip).CornerRadius = UDim.new(0, 2)
-
+		frame = Instance.new("Frame"); frame.Name = "ZenleRadarArrow"; frame.Size = UDim2.fromOffset(26, 26); frame.AnchorPoint = Vector2.new(0.5, 0.5); frame.BackgroundTransparency = 1; frame.ZIndex = 16; frame.Parent = esp_layer
+		local img = Instance.new("ImageLabel"); img.Name = "ArrowSprite"; img.Size = UDim2.fromScale(1, 1); img.AnchorPoint = Vector2.new(0.5, 0.5); img.Position = UDim2.fromScale(0.5, 0.5); img.BackgroundTransparency = 1; img.ScaleType = Enum.ScaleType.Fit; img.Image = RADAR_ARROW_IMAGE; img.Parent = frame
+		local fb_left = Instance.new("Frame"); fb_left.Name = "FbLeft"; fb_left.AnchorPoint = Vector2.new(0.5, 0.5); fb_left.Position = UDim2.fromOffset(9, 13); fb_left.Size = UDim2.fromOffset(3.2, 16); fb_left.Rotation = 28; fb_left.BorderSizePixel = 0; fb_left.Parent = frame; Instance.new("UICorner", fb_left).CornerRadius = UDim.new(1, 0)
+		local fb_right = Instance.new("Frame"); fb_right.Name = "FbRight"; fb_right.AnchorPoint = Vector2.new(0.5, 0.5); fb_right.Position = UDim2.fromOffset(17, 13); fb_right.Size = UDim2.fromOffset(3.2, 16); fb_right.Rotation = -28; fb_right.BorderSizePixel = 0; fb_right.Parent = frame; Instance.new("UICorner", fb_right).CornerRadius = UDim.new(1, 0)
 		arrow_pool[arrow_used] = frame
 	end
-
-	local rad = math.max(18, ring_radius)
+	local rad = math.max(12, ring_radius)
 	frame.Position = UDim2.fromOffset(center.X + math.cos(angle_rad) * rad, center.Y + math.sin(angle_rad) * rad)
+	-- Стрелка на изображении смотрит строго вверх (0°), поэтому поворот от экрана: angle_deg + 90
 	frame.Rotation = math.deg(angle_rad) + 90
-
 	local img = frame:FindFirstChild("ArrowSprite")
-	local fl, fr, ft = frame:FindFirstChild("FbLeft"), frame:FindFirstChild("FbRight"), frame:FindFirstChild("FbTip")
+	local fl, fr = frame:FindFirstChild("FbLeft"), frame:FindFirstChild("FbRight")
 	local has_img = (RADAR_ARROW_IMAGE ~= "")
-	if img then img.Visible = has_img; img.Image = RADAR_ARROW_IMAGE; img.ImageColor3 = color; img.ImageTransparency = 0 end
+	if img then img.Visible = has_img; img.Image = RADAR_ARROW_IMAGE; img.ImageColor3 = color; img.ImageTransparency = 0.05 end
 	if fl then fl.Visible = not has_img; fl.BackgroundColor3 = color end
 	if fr then fr.Visible = not has_img; fr.BackgroundColor3 = color end
-	if ft then ft.Visible = not has_img; ft.BackgroundColor3 = color end
 	frame.Visible = true
 end
 
@@ -1649,6 +1604,7 @@ local function crosshair_enemy()
 		mdl = hit_inst:FindFirstAncestorOfClass("Model")
 		plr = mdl and Players:GetPlayerFromCharacter(mdl)
 	end
+	-- Fallback для статичного наведения по голове/персонажу, если луч задел аксессуар/хитбокс
 	if not plr then
 		local mode = HITBOX_MODES[CFG.tb_hitbox_idx] or "Any"
 		local best_d = math.huge
@@ -1810,6 +1766,7 @@ RunService.RenderStepped:Connect(function(dt)
 end)
 
 local boot = load_boot_state()
+local should_skip_intro = false
 if boot then
 	if boot.lang == "ru" or boot.lang == "en" then CFG.lang = boot.lang end
 	CFG.cfg_autoload_enabled = (boot.cfg_autoload_enabled == true)
@@ -1817,10 +1774,15 @@ if boot then
 	CFG.script_autoload_enabled = (boot.script_autoload_enabled == true)
 	if CFG.cfg_autoload_enabled and CFG.cfg_autoload_name ~= "" then
 		load_named_cfg(CFG.cfg_autoload_name)
+		should_skip_intro = (boot.lang == "ru" or boot.lang == "en")
 	end
 	refresh_all_ui()
 	queue_script_autoload()
 end
 
--- Всегда запускаем появление логотипа и выбор языка при старте
-task.spawn(play_intro_sequence)
+if should_skip_intro then
+	STATE.lang_open = false
+	set_menu_open(true)
+else
+	task.spawn(play_intro_sequence)
+end
