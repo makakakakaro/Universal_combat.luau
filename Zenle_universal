@@ -273,12 +273,12 @@ local CFG = {
 	cfg_autoload_name = "Default",
 	script_autoload_enabled = false,
 	tb_enabled = true, tb_hold_mode = true, tb_team_check = true, tb_wall_check = true,
-	tb_hitbox_idx = 3, tb_hit_chance = 100, tb_reaction_ms = 0, tb_cooldown_ms = 140,
+	tb_hitbox_idx = 3, tb_hit_chance = 100, tb_reaction_ms = 30, tb_cooldown_ms = 140,
 	tb_tap_hold_ms = 35, tb_max_dist = 500, tb_fire_x = math.floor(vw * 0.85),
 	tb_fire_y = math.floor(vh * 0.72), tb_pick_y_offset = 0,
-	ab_enabled = false, ab_only_with_tool = false, ab_team_check = true, ab_wall_check = true,
+	ab_enabled = false, ab_only_with_tool = true, ab_team_check = true, ab_wall_check = true,
 	ab_hitbox_idx = 1, ab_fov_radius = 150, ab_fov_visible = true, ab_fov_show_always = true,
-	ab_pull_strength = 65, ab_max_dist = 600, ab_predict = 0.05,
+	ab_pull_strength = 35, ab_max_dist = 600, ab_predict = 0.05,
 	wh_enabled = true, wh_theme_colors = true, wh_sky_theme = false, wh_team_check = true,
 	wh_ignore_allies = true, wh_boxes = true, wh_fill = true, wh_outline = true,
 	wh_skeleton = true, wh_tracers = true, wh_info_hud = true, wh_radar_360 = true, wh_max_dist = 500,
@@ -301,7 +301,7 @@ local PRESETS = {
 		tb_hitbox_idx = 2, tb_hit_chance = 75, tb_reaction_ms = 95, tb_cooldown_ms = 180, tb_max_dist = 400,
 		ab_enabled = true, ab_only_with_tool = true, ab_team_check = true, ab_wall_check = true, ab_hitbox_idx = 2,
 		ab_fov_radius = 110, ab_fov_visible = true, ab_fov_show_always = true,
-		ab_pull_strength = 35, ab_predict = 0.04, ab_max_dist = 450,
+		ab_pull_strength = 25, ab_predict = 0.04, ab_max_dist = 450,
 		wh_enabled = true, wh_ignore_allies = true, wh_fill = false, wh_tracers = false, wh_max_dist = 450,
 	},
 	Rage = {
@@ -309,7 +309,7 @@ local PRESETS = {
 		tb_hitbox_idx = 1, tb_hit_chance = 100, tb_reaction_ms = 0, tb_cooldown_ms = 60, tb_max_dist = 900,
 		ab_enabled = true, ab_only_with_tool = false, ab_team_check = true, ab_wall_check = false, ab_hitbox_idx = 1,
 		ab_fov_radius = 320, ab_fov_visible = true, ab_fov_show_always = true,
-		ab_pull_strength = 92, ab_predict = 0.09, ab_max_dist = 1000,
+		ab_pull_strength = 85, ab_predict = 0.09, ab_max_dist = 1000,
 		wh_enabled = true, wh_ignore_allies = true, wh_fill = true, wh_tracers = true, wh_max_dist = 1000,
 	},
 }
@@ -340,7 +340,7 @@ local STATE = {
 	armed_at = nil, last_shot = 0, picking_tap = false,
 	touch_id_counter = 9000, active_touch_id = nil,
 	holding_touch = false, holding_mouse = false, hold_x = nil, hold_y = nil,
-	last_input_mode = "Auto", avatars = {}, avatar_retry = {}, my_avatar = "",
+	last_input_mode = "Auto", avatars = {}, my_avatar = "",
 	sync_callbacks = {}, theme_callbacks = {}, lang_callbacks = {},
 	xh_angle = 0, last_scrub_ms = 0, orig_lighting = nil, sky_cc = nil,
 	close_anim_token = 0, unloaded = false, queued_teleport = false,
@@ -638,16 +638,9 @@ end
 
 local function get_equipped_tool()
 	local char = LocalPlayer.Character
-	if char then
-		for _, child in ipairs(char:GetChildren()) do
-			if child:IsA("Tool") then return child end
-		end
-	end
-	local bp = LocalPlayer:FindFirstChildOfClass("Backpack")
-	if bp then
-		for _, child in ipairs(bp:GetChildren()) do
-			if child:IsA("Tool") then return child end
-		end
+	if not char then return nil end
+	for _, child in ipairs(char:GetChildren()) do
+		if child:IsA("Tool") then return child end
 	end
 	return nil
 end
@@ -829,11 +822,8 @@ local island_stroke = Instance.new("UIStroke"); island_stroke.Thickness = 1.6; i
 
 local my_avatar_img = Instance.new("ImageLabel"); my_avatar_img.Size = UDim2.fromOffset(28, 28); my_avatar_img.Position = UDim2.new(0, 8, 0.5, -14); my_avatar_img.BackgroundColor3 = Color3.fromRGB(15, 15, 19); my_avatar_img.BorderSizePixel = 0; my_avatar_img.ZIndex = 41; my_avatar_img.Parent = island; Instance.new("UICorner", my_avatar_img).CornerRadius = UDim.new(1, 0)
 task.spawn(function()
-	for _ = 1, 5 do
-		local ok, url = pcall(function() return Players:GetUserThumbnailAsync(LocalPlayer.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size48x48) end)
-		if ok and url and url ~= "" then STATE.my_avatar = url; my_avatar_img.Image = url; break end
-		task.wait(1.5)
-	end
+	local ok, url = pcall(function() return Players:GetUserThumbnailAsync(LocalPlayer.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size48x48) end)
+	if ok and url then STATE.my_avatar = url; my_avatar_img.Image = url end
 end)
 
 local island_dot = Instance.new("Frame"); island_dot.Size = UDim2.fromOffset(8, 8); island_dot.Position = UDim2.new(0, 42, 0.5, -4); island_dot.BackgroundColor3 = Color3.fromRGB(255, 208, 96); island_dot.BorderSizePixel = 0; island_dot.ZIndex = 41; island_dot.Parent = island; Instance.new("UICorner", island_dot).CornerRadius = UDim.new(1, 0)
@@ -846,21 +836,6 @@ local ISLAND_CENTER_POS = UDim2.new(0.5, 0, 0, ISLAND_Y + 20)
 
 local win = Instance.new("Frame"); win.Name = "ZenleMenu"; win.AnchorPoint = Vector2.new(0.5, 0); win.Size = MENU_SIZE; win.Position = MENU_OPEN_POS; win.BackgroundColor3 = Color3.fromRGB(6, 6, 8); win.BorderSizePixel = 0; win.ClipsDescendants = true; win.Active = false; win.Draggable = false; win.Visible = false; win.ZIndex = 30; win.Parent = gui; Instance.new("UICorner", win).CornerRadius = UDim.new(0, 16); attach_side_neon(win, 6, 4, 35)
 local win_stroke = Instance.new("UIStroke"); win_stroke.Thickness = 1.4; win_stroke.Color = Color3.fromRGB(52, 46, 34); win_stroke.Parent = win
-
-local win_scale = Instance.new("UIScale")
-win_scale.Scale = 1
-win_scale.Parent = win
-
-local function update_menu_scale()
-	local w, h = get_viewport()
-	local inset = GuiService:GetGuiInset()
-	local avail_w = math.max(280, w - 24)
-	local avail_h = math.max(260, h - (MENU_OPEN_POS.Y.Offset + inset.Y + 18))
-	local sx = avail_w / MENU_W
-	local sy = avail_h / MENU_H
-	win_scale.Scale = math.clamp(math.min(1, sx, sy), 0.58, 1)
-end
-update_menu_scale()
 
 local hdr = Instance.new("Frame"); hdr.Size = UDim2.new(1, -14, 0, 42); hdr.Position = UDim2.fromOffset(7, 6); hdr.BackgroundColor3 = Color3.fromRGB(11, 11, 14); hdr.BorderSizePixel = 0; hdr.ZIndex = 31; hdr.Parent = win; Instance.new("UICorner", hdr).CornerRadius = UDim.new(0, 12)
 local hdr_stroke = Instance.new("UIStroke"); hdr_stroke.Thickness = 1; hdr_stroke.Transparency = 0.55; hdr_stroke.Parent = hdr
@@ -1000,6 +975,7 @@ local function add_section(parent, key)
 	table.insert(STATE.lang_callbacks, function() hdr_lbl.Text = string.upper(L(key)) end)
 end
 
+-- Витрина прицелов (сетка 3x2 с живым превью)
 local xh_menu = Instance.new("Frame")
 xh_menu.AnchorPoint = Vector2.new(0.5, 0.5)
 xh_menu.Position = UDim2.fromScale(0.5, 0.5)
@@ -1053,7 +1029,6 @@ end
 
 local function set_menu_open(open)
 	if STATE.unloaded then return end
-	update_menu_scale()
 	STATE.menu_open = open
 	if not open then set_xh_menu_open(false); set_confirm_open(false) end
 	STATE.close_anim_token += 1
@@ -1270,16 +1245,14 @@ local coords_lbl = Instance.new("TextLabel"); coords_lbl.Size = UDim2.new(1, -16
 local pick_btn = Instance.new("TextButton"); pick_btn.Size = UDim2.new(0.56, -10, 0, 30); pick_btn.Position = UDim2.fromOffset(8, 32); pick_btn.Text = L("pick_tap"); pick_btn.TextColor3 = Color3.fromRGB(255, 255, 255); pick_btn.Font = UI_FONT; pick_btn.TextSize = 12; pick_btn.ZIndex = 34; pick_btn.Parent = tap_box; Instance.new("UICorner", pick_btn).CornerRadius = UDim.new(0, 6); table.insert(accent_btns, pick_btn)
 local test_btn = Instance.new("TextButton"); test_btn.Size = UDim2.new(0.42, -10, 0, 30); test_btn.Position = UDim2.new(0.58, 2, 0, 32); test_btn.BackgroundColor3 = Color3.fromRGB(32, 142, 92); test_btn.Text = L("test_fire"); test_btn.TextColor3 = Color3.fromRGB(255, 255, 255); test_btn.Font = UI_FONT; test_btn.TextSize = 12; test_btn.ZIndex = 34; test_btn.Parent = tap_box; Instance.new("UICorner", test_btn).CornerRadius = UDim.new(0, 6)
 local xy_holder = Instance.new("Frame"); xy_holder.Size = UDim2.new(1, -12, 0, 144); xy_holder.Position = UDim2.fromOffset(6, 68); xy_holder.BackgroundTransparency = 1; xy_holder.ZIndex = 33; xy_holder.Parent = tap_box; Instance.new("UIListLayout", xy_holder).Padding = UDim.new(0, 4)
+local sync_x, set_max_x = add_slider(xy_holder, "fire_x", "tb_fire_x", 5, 0, vw, nil)
+local sync_y, set_max_y = add_slider(xy_holder, "fire_y", "tb_fire_y", 5, 0, vh, nil)
+add_slider(xy_holder, "tap_y_off", "tb_pick_y_offset", 5, -250, 250, nil)
 
-local refresh_marker
-local sync_x, set_max_x = add_slider(xy_holder, "fire_x", "tb_fire_x", 5, 0, vw, function() if refresh_marker then refresh_marker() end end)
-local sync_y, set_max_y = add_slider(xy_holder, "fire_y", "tb_fire_y", 5, 0, vh, function() if refresh_marker then refresh_marker() end end)
-add_slider(xy_holder, "tap_y_off", "tb_pick_y_offset", 5, -250, 250, function() if refresh_marker then refresh_marker() end end)
-
-refresh_marker = function()
+local function refresh_marker()
 	local w, h = get_viewport(); set_max_x(w); set_max_y(h)
 	CFG.tb_fire_x = math.clamp(CFG.tb_fire_x, 0, w); CFG.tb_fire_y = math.clamp(CFG.tb_fire_y, 0, h)
-	marker.Position = UDim2.fromOffset(CFG.tb_fire_x, CFG.tb_fire_y); marker.Visible = not is_pc_control_mode() and not STATE.picking_tap
+	marker.Position = UDim2.fromOffset(CFG.tb_fire_x, CFG.tb_fire_y); marker.Visible = not is_pc_control_mode()
 	coords_lbl.Text = string.format(L("tap_pos_fmt"), CFG.tb_fire_x, CFG.tb_fire_y, CFG.tb_pick_y_offset, is_pc_control_mode() and L("pc_mode") or L("mob_mode"))
 end
 refresh_marker()
@@ -1535,14 +1508,13 @@ local function draw_ring_arrow_outline(center, angle_rad, ring_radius, color)
 	local frame = arrow_pool[arrow_used]
 	if not frame then
 		frame = Instance.new("Frame"); frame.Name = "ZenleRadarArrow"; frame.Size = UDim2.fromOffset(26, 26); frame.AnchorPoint = Vector2.new(0.5, 0.5); frame.BackgroundTransparency = 1; frame.ZIndex = 16; frame.Parent = esp_layer
-		local img = Instance.new("ImageLabel"); img.Name = "ArrowSprite"; img.Size = UDim2.fromScale(1, 1); img.AnchorPoint = Vector2.new(0.5, 0.5); img.Position = UDim2.fromScale(0.5, 0.5); img.BackgroundTransparency = 1; img.ScaleType = Enum.ScaleType.Fit; img.Image = RADAR_ARROW_IMAGE; img.Parent = frame
+		local img = Instance.new("ImageLabel"); img.Name = "ArrowSprite"; img.Size = UDim2.fromScale(1, 1); img.BackgroundTransparency = 1; img.ScaleType = Enum.ScaleType.Fit; img.Image = RADAR_ARROW_IMAGE; img.Parent = frame
 		local fb_left = Instance.new("Frame"); fb_left.Name = "FbLeft"; fb_left.AnchorPoint = Vector2.new(0.5, 0.5); fb_left.Position = UDim2.fromOffset(9, 13); fb_left.Size = UDim2.fromOffset(3.2, 16); fb_left.Rotation = 28; fb_left.BorderSizePixel = 0; fb_left.Parent = frame; Instance.new("UICorner", fb_left).CornerRadius = UDim.new(1, 0)
 		local fb_right = Instance.new("Frame"); fb_right.Name = "FbRight"; fb_right.AnchorPoint = Vector2.new(0.5, 0.5); fb_right.Position = UDim2.fromOffset(17, 13); fb_right.Size = UDim2.fromOffset(3.2, 16); fb_right.Rotation = -28; fb_right.BorderSizePixel = 0; fb_right.Parent = frame; Instance.new("UICorner", fb_right).CornerRadius = UDim.new(1, 0)
 		arrow_pool[arrow_used] = frame
 	end
 	local rad = math.max(12, ring_radius)
 	frame.Position = UDim2.fromOffset(center.X + math.cos(angle_rad) * rad, center.Y + math.sin(angle_rad) * rad)
-	-- Стрелка на изображении смотрит строго вверх (0°), поэтому поворот от экрана: angle_deg + 90
 	frame.Rotation = math.deg(angle_rad) + 90
 	local img = frame:FindFirstChild("ArrowSprite")
 	local fl, fr = frame:FindFirstChild("FbLeft"), frame:FindFirstChild("FbRight")
@@ -1554,19 +1526,9 @@ local function draw_ring_arrow_outline(center, angle_rad, ring_radius, color)
 end
 
 local function get_avatar(plr)
-	local uid = plr.UserId
-	if STATE.avatars[uid] and STATE.avatars[uid] ~= "" then return STATE.avatars[uid] end
-	local now = os.clock()
-	if (STATE.avatar_retry[uid] or 0) > now then return "" end
-	STATE.avatar_retry[uid] = now + 3
-	task.spawn(function()
-		local ok, url = pcall(function()
-			return Players:GetUserThumbnailAsync(uid, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size48x48)
-		end)
-		if ok and url and url ~= "" then
-			STATE.avatars[uid] = url
-		end
-	end)
+	if STATE.avatars[plr.UserId] then return STATE.avatars[plr.UserId] end
+	STATE.avatars[plr.UserId] = ""
+	task.spawn(function() local ok, url = pcall(function() return Players:GetUserThumbnailAsync(plr.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size48x48) end); if ok and url then STATE.avatars[plr.UserId] = url end end)
 	return ""
 end
 
@@ -1575,4 +1537,175 @@ local function is_visible(origin, target_pos, char)
 	local ignore = {}; if LocalPlayer.Character then table.insert(ignore, LocalPlayer.Character) end; if char then table.insert(ignore, char) end
 	params.FilterDescendantsInstances = ignore
 	local hit = Workspace:Raycast(origin, target_pos - origin, params)
-	return
+	return (not hit) or (char ~= nil and hit.Instance:IsDescendantOf(char))
+end
+
+local function part_matches_hitbox(part, mode_name)
+	if not part then return false end
+	local n = string.lower(part.Name)
+	if mode_name == "Any" then return true end
+	if mode_name == "Head" then return string.find(n, "head", 1, true) ~= nil end
+	if mode_name == "Torso" then return n == "humanoidrootpart" or string.find(n, "torso", 1, true) ~= nil or string.find(n, "chest", 1, true) ~= nil end
+	return false
+end
+
+local function get_aim_part(char, mode_name)
+	if mode_name == "Head" then return char:FindFirstChild("Head") or char:FindFirstChild("HumanoidRootPart") end
+	if mode_name == "Torso" then return char:FindFirstChild("HumanoidRootPart") or char:FindFirstChild("UpperTorso") or char:FindFirstChild("Torso") end
+	return char:FindFirstChild("HumanoidRootPart") or char:FindFirstChild("Head")
+end
+
+local function crosshair_enemy()
+	Camera = Workspace.CurrentCamera; if not Camera then return nil end
+	local vp = Camera.ViewportSize; local ray = Camera:ViewportPointToRay(vp.X * 0.5, vp.Y * 0.5)
+	local params = RaycastParams.new(); params.FilterType = Enum.RaycastFilterType.Exclude; params.FilterDescendantsInstances = LocalPlayer.Character and { LocalPlayer.Character } or {}
+	local res = Workspace:Raycast(ray.Origin, ray.Direction * CFG.tb_max_dist, params)
+	if not res or not res.Instance then return nil end
+	local mdl = res.Instance:FindFirstAncestorOfClass("Model"); local plr = mdl and Players:GetPlayerFromCharacter(mdl)
+	if not plr or plr == LocalPlayer then return nil end
+	if CFG.tb_team_check and select(1, get_team_info(plr)) then return nil end
+	if not part_matches_hitbox(res.Instance, HITBOX_MODES[CFG.tb_hitbox_idx] or "Any") then return nil end
+	if CFG.tb_wall_check and not is_visible(Camera.CFrame.Position, res.Position, mdl) then return nil end
+	return plr
+end
+
+local BONES = {
+	{ "Head", "UpperTorso" }, { "UpperTorso", "LowerTorso" }, { "UpperTorso", "LeftUpperArm" }, { "LeftUpperArm", "LeftLowerArm" },
+	{ "UpperTorso", "RightUpperArm" }, { "RightUpperArm", "RightLowerArm" }, { "LowerTorso", "LeftUpperLeg" }, { "LeftUpperLeg", "LeftLowerLeg" },
+	{ "LowerTorso", "RightUpperLeg" }, { "RightUpperLeg", "RightLowerLeg" },
+}
+
+gui.Destroying:Connect(function()
+	release_fire()
+	if STATE.orig_lighting then
+		local o = STATE.orig_lighting
+		Lighting.Ambient, Lighting.OutdoorAmbient, Lighting.ColorShift_Top, Lighting.FogColor, Lighting.ClockTime, Lighting.Brightness = o.Ambient, o.OutdoorAmbient, o.ColorShift_Top, o.FogColor, o.ClockTime, o.Brightness
+	end
+	if STATE.sky_cc then pcall(function() STATE.sky_cc:Destroy() end) end
+	pcall(function() sound_folder:Destroy() end)
+end)
+
+local fps_accum, fps_frames, fps_value = 0, 0, 60
+
+RunService.RenderStepped:Connect(function(dt)
+	if STATE.unloaded then return end
+	Camera = Workspace.CurrentCamera; if not Camera then return end
+	local vp = Camera.ViewportSize; local center = Vector2.new(vp.X * 0.5, vp.Y * 0.5); local now = os.clock() * 1000
+	local theme_obj = THEMES[CFG.theme] or THEMES.Obsidian
+
+	fps_accum += dt; fps_frames += 1
+	if fps_accum >= 0.4 then fps_value = math.clamp(math.floor(fps_frames / fps_accum + 0.5), 1, 999); fps_accum, fps_frames = 0, 0 end
+
+	local eq_tool = get_equipped_tool()
+	crosshair_root.Position = UDim2.fromOffset(center.X, center.Y)
+	if crosshair_root.Visible then STATE.xh_angle = CFG.xh_spin and ((STATE.xh_angle + dt * 95) % 360) or 0; crosshair_root.Rotation = STATE.xh_angle end
+
+	line_used, esp_used, arrow_used = 0, 0, 0
+	fov_circle.Visible = CFG.ab_fov_visible and (CFG.ab_fov_show_always or CFG.ab_enabled)
+	fov_circle.Position = UDim2.fromOffset(center.X, center.Y); fov_circle.Size = UDim2.fromOffset(CFG.ab_fov_radius * 2, CFG.ab_fov_radius * 2)
+
+	local my_hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+	local tool_ok = (not CFG.ab_only_with_tool) or (eq_tool ~= nil)
+	local best_aim_pos, best_fov_dist, enemy_count = nil, CFG.ab_fov_radius, 0
+
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr ~= LocalPlayer and plr.Character then
+			local char = plr.Character; local hrp = char:FindFirstChild("HumanoidRootPart"); local hum = char:FindFirstChildOfClass("Humanoid")
+			if hrp and hum and hum.Health > 0 then
+				local is_team, team_name, team_color = get_team_info(plr)
+				local vis_color = CFG.wh_theme_colors and theme_obj.neon or team_color
+				local is_friend = is_ally(plr)
+				local dist = my_hrp and (hrp.Position - my_hrp.Position).Magnitude or 0
+				if not is_team then enemy_count += 1 end
+
+				if CFG.ab_enabled and tool_ok and dist <= CFG.ab_max_dist and not (CFG.ab_team_check and is_team) then
+					local aim_part = get_aim_part(char, HITBOX_MODES[CFG.ab_hitbox_idx] or "Head")
+					if aim_part then
+						local pred_pos = aim_part.Position + (aim_part.AssemblyLinearVelocity * math.clamp(CFG.ab_predict, 0, 0.25))
+						local sp, on_scr = Camera:WorldToViewportPoint(pred_pos)
+						if on_scr and sp.Z > 0 then
+							local d_fov = (Vector2.new(sp.X, sp.Y) - center).Magnitude
+							if d_fov <= best_fov_dist and (not CFG.ab_wall_check or is_visible(Camera.CFrame.Position, pred_pos, char)) then best_fov_dist = d_fov; best_aim_pos = pred_pos end
+						end
+					end
+				end
+
+				if CFG.wh_enabled and dist <= CFG.wh_max_dist and not ((CFG.wh_team_check and is_team) or (CFG.wh_ignore_allies and is_friend)) then
+					local pos, on_screen = Camera:WorldToViewportPoint(hrp.Position)
+					if on_screen and pos.Z > 0 then
+						local bh = math.clamp(2300 / pos.Z, 22, 260); local bw = bh * 0.56; local bx, by = pos.X - bw * 0.5, pos.Y - bh * 0.5
+						local card = get_esp_card()
+						card.box.Visible = CFG.wh_boxes or CFG.wh_fill; card.box.Position = UDim2.fromOffset(bx, by); card.box.Size = UDim2.fromOffset(bw, bh)
+						card.box.BackgroundColor3 = vis_color; card.box.BackgroundTransparency = CFG.wh_fill and 0.84 or 1; card.stroke.Enabled = CFG.wh_boxes; card.stroke.Color = vis_color
+						if CFG.wh_outline then draw_line(Vector2.new(bx - 1, by - 1), Vector2.new(bx + bw + 1, by - 1), Color3.new(0, 0, 0), 3, 1); draw_line(Vector2.new(bx - 1, by + bh + 1), Vector2.new(bx + bw + 1, by + bh + 1), Color3.new(0, 0, 0), 3, 1) end
+						if CFG.wh_info_hud then
+							card.hud.Visible = true; card.hud.Position = UDim2.fromOffset(pos.X, by - 6); card.hud.BackgroundColor3 = theme_obj.bg_deep; card.hud_stroke.Color = vis_color
+							card.avatar.Image = get_avatar(plr); card.info.TextColor3 = Color3.fromRGB(255, 255, 255); card.info.Text = string.format("%s | %.0fm\n[%s]", plr.DisplayName, dist, team_name)
+						else card.hud.Visible = false end
+						if CFG.wh_tracers then
+							local torso = char:FindFirstChild("UpperTorso") or char:FindFirstChild("Torso") or hrp
+							local tp, t_vis = Camera:WorldToViewportPoint(torso.Position)
+							if t_vis and tp.Z > 0 then draw_line(Vector2.new(center.X, vp.Y), Vector2.new(tp.X, tp.Y), vis_color, 1.5, 1) end
+						end
+						if CFG.wh_skeleton then
+							for _, b in ipairs(BONES) do
+								local pA, pB = char:FindFirstChild(b[1]), char:FindFirstChild(b[2])
+								if pA and pB then
+									local sA, vA = Camera:WorldToViewportPoint(pA.Position); local sB, vB = Camera:WorldToViewportPoint(pB.Position)
+									if vA and vB and sA.Z > 0 and sB.Z > 0 then draw_line(Vector2.new(sA.X, sA.Y), Vector2.new(sB.X, sB.Y), vis_color, 1.5, 2) end
+								end
+							end
+						end
+					elseif CFG.wh_radar_360 then
+						local rel = Camera.CFrame:PointToObjectSpace(hrp.Position)
+						draw_ring_arrow_outline(center, math.atan2(rel.Y, rel.X), CFG.ab_fov_radius, vis_color)
+					end
+				end
+			end
+		end
+	end
+
+	for i = line_used + 1, #line_pool do line_pool[i].Visible = false end
+	for i = esp_used + 1, #esp_pool do esp_pool[i].box.Visible = false; esp_pool[i].hud.Visible = false end
+	for i = arrow_used + 1, #arrow_pool do arrow_pool[i].Visible = false end
+
+	island_lbl.Text = string.format("ZENLE • %s/%s • %s • %dE • %d FPS", CFG.tb_enabled and "TB" or "-", (CFG.ab_enabled and tool_ok) and "AB" or "-", is_pc_control_mode() and "PC" or "MOB", enemy_count, fps_value)
+	island_dot.BackgroundColor3 = (CFG.tb_enabled or (CFG.ab_enabled and tool_ok)) and theme_obj.neon or Color3.fromRGB(110, 118, 132)
+
+	if best_aim_pos then Camera.CFrame = Camera.CFrame:Lerp(CFrame.lookAt(Camera.CFrame.Position, best_aim_pos), math.clamp((CFG.ab_pull_strength / 100) * math.min(1, dt * 14), 0.03, 0.85)) end
+
+	if not CFG.tb_enabled or STATE.picking_tap then release_fire(); STATE.armed_at = nil; return end
+	local hit = crosshair_enemy()
+	if not hit then release_fire(); STATE.armed_at = nil; return end
+	if not STATE.armed_at then STATE.armed_at = now + CFG.tb_reaction_ms; return end
+	if now < STATE.armed_at then return end
+
+	if CFG.tb_hold_mode then
+		if (math.random() * 100) <= CFG.tb_hit_chance then begin_fire(CFG.tb_fire_x, CFG.tb_fire_y) else release_fire() end
+	elseif (now - STATE.last_shot) >= CFG.tb_cooldown_ms then
+		if (math.random() * 100) <= CFG.tb_hit_chance then tap_fire(CFG.tb_fire_x, CFG.tb_fire_y, CFG.tb_tap_hold_ms) end
+		STATE.last_shot = now; STATE.armed_at = nil
+	end
+end)
+
+local boot = load_boot_state()
+local should_skip_intro = false
+if boot then
+	if boot.lang == "ru" or boot.lang == "en" then CFG.lang = boot.lang end
+	CFG.cfg_autoload_enabled = (boot.cfg_autoload_enabled == true)
+	if type(boot.cfg_autoload_name) == "string" and boot.cfg_autoload_name ~= "" then CFG.cfg_autoload_name = boot.cfg_autoload_name end
+	CFG.script_autoload_enabled = (boot.script_autoload_enabled == true)
+	if CFG.cfg_autoload_enabled and CFG.cfg_autoload_name ~= "" then
+		load_named_cfg(CFG.cfg_autoload_name)
+		should_skip_intro = (boot.lang == "ru" or boot.lang == "en")
+	end
+	refresh_all_ui()
+	queue_script_autoload()
+end
+
+if should_skip_intro then
+	STATE.lang_open = false
+	set_menu_open(true)
+else
+	task.spawn(play_intro_sequence)
+end
