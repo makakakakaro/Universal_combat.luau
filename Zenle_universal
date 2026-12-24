@@ -277,7 +277,7 @@ local CFG = {
 	wh_enabled = true, wh_theme_colors = true, wh_sky_theme = false, wh_team_check = true,
 	wh_ignore_allies = true, wh_boxes = true, wh_fill = true, wh_outline = true,
 	wh_skeleton = true, wh_tracers = true, wh_info_hud = true, wh_radar_360 = true, wh_max_dist = 500,
-	xh_style_idx = 1, xh_size = 34, xh_spin = true, xh_use_theme = true,
+	xh_style_idx = 1, xh_size = 24, xh_spin = true, xh_use_theme = true,
 }
 
 local function L(key)
@@ -406,24 +406,34 @@ UserInputService.LastInputTypeChanged:Connect(function(last_type)
 end)
 
 local sound_folder = Instance.new("Folder"); sound_folder.Name = "ZenleSounds"; sound_folder.Parent = Workspace
-local function make_bubble(name, sound_id, base_pitch, vol)
-	local s = Instance.new("Sound"); s.Name = name; s.SoundId = sound_id; s.PlaybackSpeed = base_pitch; s.Volume = vol; s.Parent = sound_folder; return s
+local function make_sound(name, sound_id, pitch, vol)
+	local s = Instance.new("Sound"); s.Name = name; s.SoundId = sound_id; s.PlaybackSpeed = pitch; s.Volume = vol; s.Parent = sound_folder; return s
 end
-local POP_ID = "rbxasset://sounds/action_get_up.wav"
-local BUBBLE_ALT_ID = "rbxasset://sounds/impact_water.wav"
-local sfx_on_1 = make_bubble("On1", POP_ID, 1.55, 0.28)
-local sfx_on_2 = make_bubble("On2", POP_ID, 1.92, 0.30)
-local sfx_off_1 = make_bubble("Off1", BUBBLE_ALT_ID, 1.15, 0.24)
-local sfx_off_2 = make_bubble("Off2", BUBBLE_ALT_ID, 0.86, 0.26)
-local sfx_swoosh = make_bubble("Swoosh", "rbxasset://sounds/swoosh.wav", 1.05, 0.36)
-local sfx_scrub = Instance.new("Sound"); sfx_scrub.Name = "SliderScrub"; sfx_scrub.SoundId = "rbxasset://sounds/impact_soft.wav"; sfx_scrub.Volume = 0.14; sfx_scrub.Parent = sound_folder
+local sfx_swoosh = make_sound("Swoosh", "rbxasset://sounds/swoosh.wav", 1.05, 0.36)
+local sfx_scrub = make_sound("SliderScrub", "rbxasset://sounds/impact_soft.wav", 1.0, 0.14)
+local sfx_bye_fallback = make_sound("ByeFallback", "rbxasset://sounds/electronicpingshort.wav", 0.72, 0.22)
+local tts_audio = nil
+pcall(function()
+	local tts = Instance.new("TextToSpeechService")
+	tts.Text = "bye!"
+	tts.AudioContentType = Enum.AudioContentType and Enum.AudioContentType.Default or nil
+	tts.Parent = sound_folder
+	tts_audio = tts
+end)
 
-local function play_toggle_bubbles(is_on)
+local function play_bye_voice()
 	task.spawn(function()
-		local s1, s2 = is_on and sfx_on_1 or sfx_off_1, is_on and sfx_on_2 or sfx_off_2
-		pcall(function() s1.TimePosition = 0; s1:Play() end)
-		task.wait(0.065)
-		pcall(function() s2.TimePosition = 0; s2:Play() end)
+		local played = false
+		if tts_audio then
+			pcall(function()
+				if typeof(tts_audio.LoadAsync) == "function" then tts_audio:LoadAsync() end
+				tts_audio:Play()
+				played = true
+			end)
+		end
+		if not played then
+			pcall(function() sfx_bye_fallback.TimePosition = 0; sfx_bye_fallback:Play() end)
+		end
 	end)
 end
 
@@ -606,31 +616,31 @@ local function build_crosshair(style_name, color)
 	end
 	if style_name == "Flare" then
 		for i, deg in ipairs({ -60, 20, 100, 180, 260 }) do
-			local ray = Instance.new("Frame"); ray.AnchorPoint = Vector2.new(0.5, 0.5); local rad = math.rad(deg); local dist = (i == 5) and 0.16 or 0.24
-			ray.Position = UDim2.fromScale(0.5 + math.cos(rad) * dist, 0.5 + math.sin(rad) * dist); ray.Size = UDim2.new(0, (i == 5) and 2 or 3, 0.28, 0); ray.Rotation = deg + 90
+			local ray = Instance.new("Frame"); ray.AnchorPoint = Vector2.new(0.5, 0.5); local rad = math.rad(deg); local dist = (i == 5) and 0.11 or 0.18
+			ray.Position = UDim2.fromScale(0.5 + math.cos(rad) * dist, 0.5 + math.sin(rad) * dist); ray.Size = UDim2.new(0, (i == 5) and 1.5 or 2, 0.19, 0); ray.Rotation = deg + 90
 			ray.BackgroundColor3 = color; ray.BackgroundTransparency = (i == 5) and 0.4 or 0.1; ray.BorderSizePixel = 0; ray.ZIndex = 21; ray.Parent = crosshair_root
 			Instance.new("UICorner", ray).CornerRadius = UDim.new(1, 0); table.insert(xh_parts, ray)
 		end
 	elseif style_name == "Halo" then
-		local ring = Instance.new("Frame"); ring.AnchorPoint = Vector2.new(0.5, 0.5); ring.Position = UDim2.fromScale(0.5, 0.5); ring.Size = UDim2.fromScale(0.62, 0.62); ring.BackgroundTransparency = 1; ring.ZIndex = 21; ring.Parent = crosshair_root
-		Instance.new("UICorner", ring).CornerRadius = UDim.new(1, 0); local st = Instance.new("UIStroke"); st.Thickness = 2.2; st.Color = color; st.Transparency = 0.08; st.Parent = ring; table.insert(xh_parts, ring)
+		local ring = Instance.new("Frame"); ring.AnchorPoint = Vector2.new(0.5, 0.5); ring.Position = UDim2.fromScale(0.5, 0.5); ring.Size = UDim2.fromScale(0.44, 0.44); ring.BackgroundTransparency = 1; ring.ZIndex = 21; ring.Parent = crosshair_root
+		Instance.new("UICorner", ring).CornerRadius = UDim.new(1, 0); local st = Instance.new("UIStroke"); st.Thickness = 1.6; st.Color = color; st.Transparency = 0.08; st.Parent = ring; table.insert(xh_parts, ring)
 	elseif style_name == "Fracture" then
 		for _, deg in ipairs({ 0, 60, 120, 180, 240, 300 }) do
 			local shard = Instance.new("Frame"); shard.AnchorPoint = Vector2.new(0.5, 0.5); local rad = math.rad(deg)
-			shard.Position = UDim2.fromScale(0.5 + math.cos(rad) * 0.24, 0.5 + math.sin(rad) * 0.24); shard.Size = UDim2.new(0, 2, 0.34, 0); shard.Rotation = deg + 90
+			shard.Position = UDim2.fromScale(0.5 + math.cos(rad) * 0.18, 0.5 + math.sin(rad) * 0.18); shard.Size = UDim2.new(0, 1.5, 0.22, 0); shard.Rotation = deg + 90
 			shard.BackgroundColor3 = color; shard.BackgroundTransparency = 0.12; shard.BorderSizePixel = 0; shard.ZIndex = 21; shard.Parent = crosshair_root; table.insert(xh_parts, shard)
 		end
 	elseif style_name == "Vortex" then
 		for i = 0, 3 do
 			local arm = Instance.new("Frame"); arm.AnchorPoint = Vector2.new(0.5, 0.5); local deg = i * 90; local rad = math.rad(deg)
-			arm.Position = UDim2.fromScale(0.5 + math.cos(rad) * 0.20, 0.5 + math.sin(rad) * 0.20); arm.Size = UDim2.new(0, 2.5, 0.32, 0); arm.Rotation = deg + 45
+			arm.Position = UDim2.fromScale(0.5 + math.cos(rad) * 0.15, 0.5 + math.sin(rad) * 0.15); arm.Size = UDim2.new(0, 2, 0.21, 0); arm.Rotation = deg + 45
 			arm.BackgroundColor3 = color; arm.BackgroundTransparency = 0.18; arm.BorderSizePixel = 0; arm.ZIndex = 21; arm.Parent = crosshair_root
 			Instance.new("UICorner", arm).CornerRadius = UDim.new(1, 0); table.insert(xh_parts, arm)
 		end
 	elseif style_name == "Glow" then
-		local outer = Instance.new("Frame"); outer.AnchorPoint = Vector2.new(0.5, 0.5); outer.Position = UDim2.fromScale(0.5, 0.5); outer.Size = UDim2.fromScale(0.52, 0.52); outer.BackgroundColor3 = color; outer.BackgroundTransparency = 0.72; outer.BorderSizePixel = 0; outer.ZIndex = 21; outer.Parent = crosshair_root
+		local outer = Instance.new("Frame"); outer.AnchorPoint = Vector2.new(0.5, 0.5); outer.Position = UDim2.fromScale(0.5, 0.5); outer.Size = UDim2.fromScale(0.36, 0.36); outer.BackgroundColor3 = color; outer.BackgroundTransparency = 0.72; outer.BorderSizePixel = 0; outer.ZIndex = 21; outer.Parent = crosshair_root
 		Instance.new("UICorner", outer).CornerRadius = UDim.new(1, 0); table.insert(xh_parts, outer)
-		local core = Instance.new("Frame"); core.AnchorPoint = Vector2.new(0.5, 0.5); core.Position = UDim2.fromScale(0.5, 0.5); core.Size = UDim2.fromOffset(5, 5); core.BackgroundColor3 = Color3.fromRGB(255, 255, 255); core.BorderSizePixel = 0; core.ZIndex = 22; core.Parent = crosshair_root
+		local core = Instance.new("Frame"); core.AnchorPoint = Vector2.new(0.5, 0.5); core.Position = UDim2.fromScale(0.5, 0.5); core.Size = UDim2.fromOffset(3.5, 3.5); core.BackgroundColor3 = Color3.fromRGB(255, 255, 255); core.BorderSizePixel = 0; core.ZIndex = 22; core.Parent = crosshair_root
 		Instance.new("UICorner", core).CornerRadius = UDim.new(1, 0); table.insert(xh_parts, core)
 	end
 end
@@ -853,12 +863,21 @@ local function set_menu_open(open)
 		win.Visible = true; win.AnchorPoint = Vector2.new(0.5, 0); win.Position = ISLAND_CENTER_POS; win.Size = UDim2.fromOffset(120, 6); win.BackgroundTransparency = 0.2
 		TweenService:Create(win, TweenInfo.new(0.30, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Position = MENU_OPEN_POS, Size = MENU_SIZE, BackgroundTransparency = 0 }):Play()
 	else
+		play_bye_voice()
 		win.AnchorPoint = Vector2.new(0.5, 0)
-		local strip_tw = TweenService:Create(win, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Size = UDim2.fromOffset(MENU_W, 8), Position = UDim2.new(0.5, 0, 0, MENU_OPEN_POS.Y.Offset + MENU_H - 8) })
+		local strip_tw = TweenService:Create(win, TweenInfo.new(0.22, Enum.EasingStyle.Quint, Enum.EasingDirection.In), {
+			Size = UDim2.fromOffset(6, MENU_H * 0.72),
+			Position = UDim2.new(0.5, 0, 0, MENU_OPEN_POS.Y.Offset + 96),
+			BackgroundTransparency = 0.25,
+		})
 		strip_tw:Play()
 		strip_tw.Completed:Connect(function()
 			if STATE.menu_open or STATE.close_anim_token ~= token then return end
-			local pull_tw = TweenService:Create(win, TweenInfo.new(0.16, Enum.EasingStyle.Quint, Enum.EasingDirection.In), { Size = UDim2.fromOffset(16, 4), Position = ISLAND_CENTER_POS, BackgroundTransparency = 0.65 })
+			local pull_tw = TweenService:Create(win, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+				Size = UDim2.fromOffset(2, 18),
+				Position = ISLAND_CENTER_POS,
+				BackgroundTransparency = 0.9,
+			})
 			pull_tw:Play()
 			pull_tw.Completed:Connect(function()
 				if not STATE.menu_open and STATE.close_anim_token == token then win.Visible = false; win.Size = MENU_SIZE; win.Position = MENU_OPEN_POS; win.BackgroundTransparency = 0 end
@@ -882,7 +901,7 @@ confirm_yes.MouseButton1Click:Connect(function()
 	else
 		if STATE.unloaded then return end
 		STATE.unloaded = true; set_confirm_open(false); set_menu_open(false)
-		task.delay(0.36, function() pcall(function() gui:Destroy() end) end)
+		task.delay(0.42, function() pcall(function() gui:Destroy() end) end)
 	end
 end)
 
@@ -902,7 +921,7 @@ local function play_intro_sequence()
 end
 
 local function select_language_and_open(lang_code)
-	CFG.lang = lang_code; save_boot_state(); play_toggle_bubbles(true); refresh_all_ui()
+	CFG.lang = lang_code; save_boot_state(); refresh_all_ui()
 	local tw = TweenService:Create(lang_modal, TweenInfo.new(0.22), { Position = UDim2.fromScale(0.5, 0.44), BackgroundTransparency = 1 })
 	TweenService:Create(edge_stroke, TweenInfo.new(0.35), { Transparency = 1 }):Play()
 	tw:Play(); tw.Completed:Connect(function() lang_modal.Visible = false; screen_edge_shadow.Visible = false; STATE.lang_open = false; set_menu_open(true) end)
@@ -926,7 +945,7 @@ local function add_toggle(parent, label_key, key, on_toggle)
 		else TweenService:Create(track, TweenInfo.new(0.18), { BackgroundColor3 = track_col }):Play(); TweenService:Create(thumb, TweenInfo.new(0.18, Enum.EasingStyle.Quint), { Position = thumb_pos }):Play() end
 	end
 	table.insert(STATE.sync_callbacks, function() sync(false) end); sync(true)
-	track.MouseButton1Click:Connect(function() CFG[key] = not CFG[key]; STATE.active_cfg = "Custom"; play_toggle_bubbles(CFG[key]); sync(false); if on_toggle then on_toggle(CFG[key]) end end)
+	track.MouseButton1Click:Connect(function() CFG[key] = not CFG[key]; STATE.active_cfg = "Custom"; sync(false); if on_toggle then on_toggle(CFG[key]) end end)
 end
 
 local function add_slider(parent, label_key, key, step, min_v, max_v, on_change)
@@ -976,7 +995,7 @@ local function add_hitbox_selector(parent, label_key, key)
 		end
 	end
 	table.insert(STATE.sync_callbacks, sync); sync()
-	for i, b in ipairs(btns) do b.MouseButton1Click:Connect(function() CFG[key] = i; STATE.active_cfg = "Custom"; play_toggle_bubbles(true); sync() end) end
+	for i, b in ipairs(btns) do b.MouseButton1Click:Connect(function() CFG[key] = i; STATE.active_cfg = "Custom"; sync() end) end
 end
 
 local function release_fire()
@@ -1086,8 +1105,8 @@ local function sync_crosshair_ui()
 end
 table.insert(STATE.sync_callbacks, sync_crosshair_ui)
 xh_open_btn.MouseButton1Click:Connect(function() set_xh_menu_open(not STATE.xh_picker_open) end)
-for i, b in ipairs(xh_style_btns) do b.MouseButton1Click:Connect(function() CFG.xh_style_idx = i; STATE.active_cfg = "Custom"; play_toggle_bubbles(true); sync_crosshair_ui(); set_xh_menu_open(false) end) end
-add_slider(visuals_page, "xh_size", "xh_size", 2, 16, 90, sync_crosshair_ui); add_toggle(visuals_page, "xh_spin", "xh_spin"); add_toggle(visuals_page, "xh_theme", "xh_use_theme", sync_crosshair_ui)
+for i, b in ipairs(xh_style_btns) do b.MouseButton1Click:Connect(function() CFG.xh_style_idx = i; STATE.active_cfg = "Custom"; sync_crosshair_ui(); set_xh_menu_open(false) end) end
+add_slider(visuals_page, "xh_size", "xh_size", 2, 12, 64, sync_crosshair_ui); add_toggle(visuals_page, "xh_spin", "xh_spin"); add_toggle(visuals_page, "xh_theme", "xh_use_theme", sync_crosshair_ui)
 sync_crosshair_ui()
 
 add_section(cfg_page, "sec_cfg_ui")
@@ -1098,22 +1117,22 @@ end
 refresh_cfg_status()
 
 local lang_switch_btn = Instance.new("TextButton"); lang_switch_btn.LayoutOrder = next_order(); lang_switch_btn.Size = UDim2.new(1, 0, 0, 34); lang_switch_btn.Text = L("lang_switch"); lang_switch_btn.TextColor3 = Color3.fromRGB(255, 255, 255); lang_switch_btn.Font = UI_FONT; lang_switch_btn.TextSize = 12; lang_switch_btn.ZIndex = 34; lang_switch_btn.Parent = cfg_page; Instance.new("UICorner", lang_switch_btn).CornerRadius = UDim.new(0, 7); table.insert(accent_btns, lang_switch_btn)
-lang_switch_btn.MouseButton1Click:Connect(function() CFG.lang = (CFG.lang == "ru") and "en" or "ru"; save_boot_state(); play_toggle_bubbles(true); refresh_all_ui() end)
+lang_switch_btn.MouseButton1Click:Connect(function() CFG.lang = (CFG.lang == "ru") and "en" or "ru"; save_boot_state(); refresh_all_ui() end)
 
 local theme_row = Instance.new("Frame"); theme_row.LayoutOrder = next_order(); theme_row.Size = UDim2.new(1, 0, 0, 36); theme_row.BackgroundColor3 = Color3.fromRGB(15, 15, 19); theme_row.ZIndex = 33; theme_row.Parent = cfg_page; Instance.new("UICorner", theme_row).CornerRadius = UDim.new(0, 7); table.insert(row_frames, theme_row)
 local theme_names = { "Ocean", "Crimson", "Emerald", "Void", "Obsidian" }
 local theme_btns = {}
 for i, t_name in ipairs(theme_names) do
 	local tb = Instance.new("TextButton"); tb.Size = UDim2.new(1 / #theme_names - 0.02, 0, 0, 26); tb.Position = UDim2.new(0.01 + (i - 1) * (1 / #theme_names), 0, 0.5, -13); tb.Text = t_name; tb.Font = UI_FONT; tb.TextSize = 10; tb.TextColor3 = Color3.fromRGB(255, 255, 255); tb.ZIndex = 34; tb.Parent = theme_row; Instance.new("UICorner", tb).CornerRadius = UDim.new(0, 6); theme_btns[t_name] = tb
-	tb.MouseButton1Click:Connect(function() CFG.theme = t_name; play_toggle_bubbles(true); refresh_all_ui(); refresh_cfg_status() end)
+	tb.MouseButton1Click:Connect(function() CFG.theme = t_name; refresh_all_ui(); refresh_cfg_status() end)
 end
 
 add_section(cfg_page, "sec_cfg_presets")
 local preset_row = Instance.new("Frame"); preset_row.LayoutOrder = next_order(); preset_row.Size = UDim2.new(1, 0, 0, 34); preset_row.BackgroundTransparency = 1; preset_row.ZIndex = 33; preset_row.Parent = cfg_page
 local p_legit = Instance.new("TextButton"); p_legit.Size = UDim2.new(0.49, 0, 1, 0); p_legit.BackgroundColor3 = Color3.fromRGB(36, 98, 168); p_legit.Text = "Preset: Legit"; p_legit.TextColor3 = Color3.fromRGB(255, 255, 255); p_legit.Font = UI_FONT; p_legit.TextSize = 12; p_legit.ZIndex = 34; p_legit.Parent = preset_row; Instance.new("UICorner", p_legit).CornerRadius = UDim.new(0, 7)
 local p_rage = Instance.new("TextButton"); p_rage.Size = UDim2.new(0.49, 0, 1, 0); p_rage.Position = UDim2.new(0.51, 0, 0, 0); p_rage.BackgroundColor3 = Color3.fromRGB(154, 38, 56); p_rage.Text = "Preset: Rage"; p_rage.TextColor3 = Color3.fromRGB(255, 255, 255); p_rage.Font = UI_FONT; p_rage.TextSize = 12; p_rage.ZIndex = 34; p_rage.Parent = preset_row; Instance.new("UICorner", p_rage).CornerRadius = UDim.new(0, 7)
-p_legit.MouseButton1Click:Connect(function() apply_preset("Legit"); play_toggle_bubbles(true); refresh_cfg_status() end)
-p_rage.MouseButton1Click:Connect(function() apply_preset("Rage"); play_toggle_bubbles(true); refresh_cfg_status() end)
+p_legit.MouseButton1Click:Connect(function() apply_preset("Legit"); refresh_cfg_status() end)
+p_rage.MouseButton1Click:Connect(function() apply_preset("Rage"); refresh_cfg_status() end)
 
 add_section(cfg_page, "sec_cfg_mgr")
 local mgr_card = Instance.new("Frame"); mgr_card.LayoutOrder = next_order(); mgr_card.Size = UDim2.new(1, 0, 0, 128); mgr_card.BackgroundColor3 = Color3.fromRGB(7, 7, 10); mgr_card.ZIndex = 33; mgr_card.Parent = cfg_page; Instance.new("UICorner", mgr_card).CornerRadius = UDim.new(0, 8); table.insert(alt_panels, mgr_card)
@@ -1169,12 +1188,12 @@ add_toggle(cfg_page, "script_autoload_toggle", "script_autoload_enabled", functi
 cfg_dd_btn.MouseButton1Click:Connect(function() STATE.cfg_dd_open = not STATE.cfg_dd_open; STATE.auto_dd_open = false; cfg_dd_list.Visible = STATE.cfg_dd_open; auto_dd_list.Visible = false; if STATE.cfg_dd_open then rebuild_cfg_dropdowns() end end)
 auto_dd_btn.MouseButton1Click:Connect(function() STATE.auto_dd_open = not STATE.auto_dd_open; STATE.cfg_dd_open = false; auto_dd_list.Visible = STATE.auto_dd_open; cfg_dd_list.Visible = false; if STATE.auto_dd_open then rebuild_cfg_dropdowns() end end)
 auto_use_sel.MouseButton1Click:Connect(function()
-	if STATE.selected_cfg ~= "" then CFG.cfg_autoload_name = STATE.selected_cfg; save_boot_state(); play_toggle_bubbles(true); rebuild_cfg_dropdowns(); refresh_cfg_status(string.format(L("cfg_msg_autoload_set"), STATE.selected_cfg)) end
+	if STATE.selected_cfg ~= "" then CFG.cfg_autoload_name = STATE.selected_cfg; save_boot_state(); rebuild_cfg_dropdowns(); refresh_cfg_status(string.format(L("cfg_msg_autoload_set"), STATE.selected_cfg)) end
 end)
 
-cfg_save_btn.MouseButton1Click:Connect(function() local ok, msg = save_named_cfg(cfg_input.Text, false); play_toggle_bubbles(ok); refresh_cfg_status(msg); rebuild_cfg_dropdowns() end)
-btn_load.MouseButton1Click:Connect(function() local ok, msg = load_named_cfg(STATE.selected_cfg); play_toggle_bubbles(ok); refresh_cfg_status(msg) end)
-btn_overwrite.MouseButton1Click:Connect(function() local target = (sanitize_cfg_name(cfg_input.Text) ~= "") and cfg_input.Text or STATE.selected_cfg; local ok, msg = save_named_cfg(target, true); play_toggle_bubbles(ok); refresh_cfg_status(msg); rebuild_cfg_dropdowns() end)
+cfg_save_btn.MouseButton1Click:Connect(function() local ok, msg = save_named_cfg(cfg_input.Text, false); refresh_cfg_status(msg); rebuild_cfg_dropdowns() end)
+btn_load.MouseButton1Click:Connect(function() local ok, msg = load_named_cfg(STATE.selected_cfg); refresh_cfg_status(msg) end)
+btn_overwrite.MouseButton1Click:Connect(function() local target = (sanitize_cfg_name(cfg_input.Text) ~= "") and cfg_input.Text or STATE.selected_cfg; local ok, msg = save_named_cfg(target, true); refresh_cfg_status(msg); rebuild_cfg_dropdowns() end)
 btn_delete.MouseButton1Click:Connect(function() if STATE.selected_cfg == "" then refresh_cfg_status(L("cfg_select_empty")); return end; set_confirm_open(true, "delete_cfg") end)
 
 table.insert(STATE.lang_callbacks, function()
@@ -1241,7 +1260,7 @@ picker_overlay.InputBegan:Connect(function(input)
 	if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
 		local raw_x, raw_y = resolve_tap_coords(input)
 		CFG.tb_fire_x = math.floor(raw_x + 0.5); CFG.tb_fire_y = math.floor(raw_y + CFG.tb_pick_y_offset + 0.5)
-		STATE.picking_tap = false; picker_overlay.Visible = false; play_toggle_bubbles(true); sync_x(); sync_y(); refresh_marker()
+		STATE.picking_tap = false; picker_overlay.Visible = false; sync_x(); sync_y(); refresh_marker()
 	end
 end)
 test_btn.MouseButton1Click:Connect(function() tap_fire(CFG.tb_fire_x, CFG.tb_fire_y, CFG.tb_tap_hold_ms); refresh_marker() end)
@@ -1265,7 +1284,7 @@ local function get_esp_card()
 		local hud = Instance.new("Frame"); hud.AnchorPoint = Vector2.new(0.5, 1); hud.Size = UDim2.fromOffset(176, 28); hud.BackgroundColor3 = Color3.fromRGB(6, 6, 8); hud.BackgroundTransparency = 0.2; hud.BorderSizePixel = 0; hud.ZIndex = 4; hud.Parent = esp_layer; Instance.new("UICorner", hud).CornerRadius = UDim.new(0, 5)
 		local hud_stroke = Instance.new("UIStroke"); hud_stroke.Thickness = 1.2; hud_stroke.Parent = hud
 		local avatar = Instance.new("ImageLabel"); avatar.Size = UDim2.fromOffset(22, 22); avatar.Position = UDim2.fromOffset(3, 3); avatar.BackgroundTransparency = 1; avatar.Parent = hud; Instance.new("UICorner", avatar).CornerRadius = UDim.new(1, 0)
-		local info = Instance.new("TextLabel"); info.Size = UDim2.new(1, -30, 1, 0); info.Position = UDim2.fromOffset(28, 0); info.BackgroundTransparency = 1; info.TextXAlignment = Enum.TextXAlignment.Left; info.Font = UI_FONT; info.TextSize = 10; info.TextColor3 = Color3.fromRGB(250, 247, 240); info.Parent = hud
+		local info = Instance.new("TextLabel"); info.Size = UDim2.new(1, -30, 1, 0); info.Position = UDim2.fromOffset(28, 0); info.BackgroundTransparency = 1; info.TextXAlignment = Enum.TextXAlignment.Left; info.Font = UI_FONT; info.TextSize = 10; info.TextColor3 = Color3.fromRGB(255, 255, 255); info.Parent = hud
 		card = { box = box, stroke = stroke, hud = hud, hud_stroke = hud_stroke, avatar = avatar, info = info }; esp_pool[esp_used] = card
 	end
 	return card
@@ -1400,7 +1419,7 @@ RunService.RenderStepped:Connect(function(dt)
 						if CFG.wh_outline then draw_line(Vector2.new(bx - 1, by - 1), Vector2.new(bx + bw + 1, by - 1), Color3.new(0, 0, 0), 3, 1); draw_line(Vector2.new(bx - 1, by + bh + 1), Vector2.new(bx + bw + 1, by + bh + 1), Color3.new(0, 0, 0), 3, 1) end
 						if CFG.wh_info_hud then
 							card.hud.Visible = true; card.hud.Position = UDim2.fromOffset(pos.X, by - 6); card.hud.BackgroundColor3 = theme_obj.bg_deep; card.hud_stroke.Color = vis_color
-							card.avatar.Image = get_avatar(plr); card.info.TextColor3 = vis_color; card.info.Text = string.format("%s | %.0fm\n[%s]", plr.DisplayName, dist, team_name)
+							card.avatar.Image = get_avatar(plr); card.info.TextColor3 = Color3.fromRGB(255, 255, 255); card.info.Text = string.format("%s | %.0fm\n[%s]", plr.DisplayName, dist, team_name)
 						else card.hud.Visible = false end
 						if CFG.wh_tracers then
 							local torso = char:FindFirstChild("UpperTorso") or char:FindFirstChild("Torso") or hrp
