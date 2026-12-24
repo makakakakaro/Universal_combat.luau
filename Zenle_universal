@@ -353,10 +353,7 @@ local PRESETS = {
 	},
 }
 
-local MEMORY_CFGS = {
-	Default = {},
-}
-
+local MEMORY_CFGS = { Default = {} }
 local CFG_FOLDER = "ZenleConfigs"
 local BOOT_FILE = "ZenleConfigs/_boot.json"
 local CFG_KEYS = {
@@ -491,14 +488,8 @@ local function play_sound_safe(snd, ids, pitch)
 	end)
 end
 
-local function play_bye_voice()
-	play_sound_safe(sfx_bye, bye_ids, 1.0)
-end
-
-local function play_swoosh()
-	play_sound_safe(sfx_swoosh, swoosh_ids, 1.05)
-end
-
+local function play_bye_voice() play_sound_safe(sfx_bye, bye_ids, 1.0) end
+local function play_swoosh() play_sound_safe(sfx_swoosh, swoosh_ids, 1.05) end
 local function play_slider_scrub(ratio)
 	local now = os.clock() * 1000
 	if (now - STATE.last_scrub_ms) < 42 then return end
@@ -518,13 +509,9 @@ local function get_sky_asset_for_theme(theme_name)
 end
 
 local function ensure_theme_sky()
-	if STATE.theme_sky and STATE.theme_sky.Parent then
-		return STATE.theme_sky
-	end
+	if STATE.theme_sky and STATE.theme_sky.Parent then return STATE.theme_sky end
 	local existing = Lighting:FindFirstChildOfClass("Sky")
-	if existing and existing.Name ~= "ZenleThemeSky" and not STATE.orig_sky then
-		STATE.orig_sky = existing
-	end
+	if existing and existing.Name ~= "ZenleThemeSky" and not STATE.orig_sky then STATE.orig_sky = existing end
 	local sky = Instance.new("Sky")
 	sky.Name = "ZenleThemeSky"
 	sky.SunTextureId = ""
@@ -537,28 +524,16 @@ end
 local function apply_sky_theme()
 	if CFG.wh_sky_theme then
 		local sky = ensure_theme_sky()
-		if STATE.orig_sky and STATE.orig_sky.Parent then
-			STATE.orig_sky.Parent = nil
-		end
+		if STATE.orig_sky and STATE.orig_sky.Parent then STATE.orig_sky.Parent = nil end
 		local tex = get_sky_asset_for_theme(CFG.theme)
 		pcall(function()
-			sky.SkyboxBk = tex
-			sky.SkyboxDn = tex
-			sky.SkyboxFt = tex
-			sky.SkyboxLf = tex
-			sky.SkyboxRt = tex
-			sky.SkyboxUp = tex
-			sky.SunTextureId = ""
-			sky.MoonTextureId = ""
+			sky.SkyboxBk = tex; sky.SkyboxDn = tex; sky.SkyboxFt = tex
+			sky.SkyboxLf = tex; sky.SkyboxRt = tex; sky.SkyboxUp = tex
+			sky.SunTextureId = ""; sky.MoonTextureId = ""
 		end)
 	else
-		if STATE.theme_sky and STATE.theme_sky.Parent then
-			STATE.theme_sky:Destroy()
-			STATE.theme_sky = nil
-		end
-		if STATE.orig_sky and not STATE.orig_sky.Parent then
-			STATE.orig_sky.Parent = Lighting
-		end
+		if STATE.theme_sky and STATE.theme_sky.Parent then STATE.theme_sky:Destroy(); STATE.theme_sky = nil end
+		if STATE.orig_sky and not STATE.orig_sky.Parent then STATE.orig_sky.Parent = Lighting end
 	end
 end
 
@@ -731,13 +706,9 @@ local function populate_crosshair_geometry(holder, style_name, color, is_preview
 	if style_name == "Off" then
 		if is_preview then
 			local dot = Instance.new("Frame")
-			dot.AnchorPoint = Vector2.new(0.5, 0.5)
-			dot.Position = UDim2.fromScale(0.5, 0.5)
-			dot.Size = UDim2.fromOffset(4, 4)
-			dot.BackgroundColor3 = color
-			dot.BackgroundTransparency = 0.55
-			dot.BorderSizePixel = 0
-			dot.Parent = holder
+			dot.AnchorPoint = Vector2.new(0.5, 0.5); dot.Position = UDim2.fromScale(0.5, 0.5)
+			dot.Size = UDim2.fromOffset(4, 4); dot.BackgroundColor3 = color; dot.BackgroundTransparency = 0.55
+			dot.BorderSizePixel = 0; dot.Parent = holder
 			Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
 		end
 		return
@@ -745,13 +716,9 @@ local function populate_crosshair_geometry(holder, style_name, color, is_preview
 	if CROSSHAIR_ASSETS[style_name] and CROSSHAIR_ASSETS[style_name] ~= "" then
 		local img = Instance.new("ImageLabel")
 		img.Size = UDim2.fromScale(is_preview and 0.76 or 1, is_preview and 0.76 or 1)
-		img.AnchorPoint = Vector2.new(0.5, 0.5)
-		img.Position = UDim2.fromScale(0.5, 0.5)
-		img.BackgroundTransparency = 1
-		img.ScaleType = Enum.ScaleType.Fit
-		img.Image = CROSSHAIR_ASSETS[style_name]
-		img.ImageColor3 = color
-		img.Parent = holder
+		img.AnchorPoint = Vector2.new(0.5, 0.5); img.Position = UDim2.fromScale(0.5, 0.5)
+		img.BackgroundTransparency = 1; img.ScaleType = Enum.ScaleType.Fit
+		img.Image = CROSSHAIR_ASSETS[style_name]; img.ImageColor3 = color; img.Parent = holder
 		return
 	end
 	if style_name == "Flare" then
@@ -762,26 +729,17 @@ local function populate_crosshair_geometry(holder, style_name, color, is_preview
 			ray.AnchorPoint = Vector2.new(0.5, 0.5)
 			ray.Position = UDim2.fromScale(0.5 + math.cos(rad) * dist, 0.5 + math.sin(rad) * dist)
 			ray.Size = UDim2.new(0, (i == 5) and 1.5 or 2, is_preview and 0.26 or 0.19, 0)
-			ray.Rotation = deg + 90
-			ray.BackgroundColor3 = color
-			ray.BackgroundTransparency = (i == 5) and 0.4 or 0.1
-			ray.BorderSizePixel = 0
-			ray.Parent = holder
+			ray.Rotation = deg + 90; ray.BackgroundColor3 = color; ray.BackgroundTransparency = (i == 5) and 0.4 or 0.1
+			ray.BorderSizePixel = 0; ray.Parent = holder
 			Instance.new("UICorner", ray).CornerRadius = UDim.new(1, 0)
 		end
 	elseif style_name == "Halo" then
 		local ring = Instance.new("Frame")
-		ring.AnchorPoint = Vector2.new(0.5, 0.5)
-		ring.Position = UDim2.fromScale(0.5, 0.5)
+		ring.AnchorPoint = Vector2.new(0.5, 0.5); ring.Position = UDim2.fromScale(0.5, 0.5)
 		ring.Size = UDim2.fromScale(is_preview and 0.58 or 0.44, is_preview and 0.58 or 0.44)
-		ring.BackgroundTransparency = 1
-		ring.Parent = holder
+		ring.BackgroundTransparency = 1; ring.Parent = holder
 		Instance.new("UICorner", ring).CornerRadius = UDim.new(1, 0)
-		local st = Instance.new("UIStroke")
-		st.Thickness = is_preview and 1.8 or 1.6
-		st.Color = color
-		st.Transparency = 0.08
-		st.Parent = ring
+		local st = Instance.new("UIStroke"); st.Thickness = is_preview and 1.8 or 1.6; st.Color = color; st.Transparency = 0.08; st.Parent = ring
 	elseif style_name == "Fracture" then
 		for _, deg in ipairs({ 0, 60, 120, 180, 240, 300 }) do
 			local shard = Instance.new("Frame")
@@ -789,11 +747,8 @@ local function populate_crosshair_geometry(holder, style_name, color, is_preview
 			shard.AnchorPoint = Vector2.new(0.5, 0.5)
 			shard.Position = UDim2.fromScale(0.5 + math.cos(rad) * (is_preview and 0.22 or 0.18), 0.5 + math.sin(rad) * (is_preview and 0.22 or 0.18))
 			shard.Size = UDim2.new(0, 1.5, is_preview and 0.26 or 0.22, 0)
-			shard.Rotation = deg + 90
-			shard.BackgroundColor3 = color
-			shard.BackgroundTransparency = 0.12
-			shard.BorderSizePixel = 0
-			shard.Parent = holder
+			shard.Rotation = deg + 90; shard.BackgroundColor3 = color; shard.BackgroundTransparency = 0.12
+			shard.BorderSizePixel = 0; shard.Parent = holder
 		end
 	elseif style_name == "Vortex" then
 		for i = 0, 3 do
@@ -803,30 +758,20 @@ local function populate_crosshair_geometry(holder, style_name, color, is_preview
 			arm.AnchorPoint = Vector2.new(0.5, 0.5)
 			arm.Position = UDim2.fromScale(0.5 + math.cos(rad) * (is_preview and 0.18 or 0.15), 0.5 + math.sin(rad) * (is_preview and 0.18 or 0.15))
 			arm.Size = UDim2.new(0, 2, is_preview and 0.26 or 0.21, 0)
-			arm.Rotation = deg + 45
-			arm.BackgroundColor3 = color
-			arm.BackgroundTransparency = 0.18
-			arm.BorderSizePixel = 0
-			arm.Parent = holder
+			arm.Rotation = deg + 45; arm.BackgroundColor3 = color; arm.BackgroundTransparency = 0.18
+			arm.BorderSizePixel = 0; arm.Parent = holder
 			Instance.new("UICorner", arm).CornerRadius = UDim.new(1, 0)
 		end
 	elseif style_name == "Glow" then
 		local outer = Instance.new("Frame")
-		outer.AnchorPoint = Vector2.new(0.5, 0.5)
-		outer.Position = UDim2.fromScale(0.5, 0.5)
+		outer.AnchorPoint = Vector2.new(0.5, 0.5); outer.Position = UDim2.fromScale(0.5, 0.5)
 		outer.Size = UDim2.fromScale(is_preview and 0.52 or 0.36, is_preview and 0.52 or 0.36)
-		outer.BackgroundColor3 = color
-		outer.BackgroundTransparency = 0.72
-		outer.BorderSizePixel = 0
-		outer.Parent = holder
+		outer.BackgroundColor3 = color; outer.BackgroundTransparency = 0.72; outer.BorderSizePixel = 0; outer.Parent = holder
 		Instance.new("UICorner", outer).CornerRadius = UDim.new(1, 0)
 		local core = Instance.new("Frame")
-		core.AnchorPoint = Vector2.new(0.5, 0.5)
-		core.Position = UDim2.fromScale(0.5, 0.5)
+		core.AnchorPoint = Vector2.new(0.5, 0.5); core.Position = UDim2.fromScale(0.5, 0.5)
 		core.Size = UDim2.fromOffset(is_preview and 5 or 3.5, is_preview and 5 or 3.5)
-		core.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-		core.BorderSizePixel = 0
-		core.Parent = holder
+		core.BackgroundColor3 = Color3.fromRGB(255, 255, 255); core.BorderSizePixel = 0; core.Parent = holder
 		Instance.new("UICorner", core).CornerRadius = UDim.new(1, 0)
 	end
 end
@@ -883,7 +828,6 @@ local title = Instance.new("TextLabel"); title.Size = UDim2.new(1, -108, 1, 0); 
 local min_btn = Instance.new("TextButton"); min_btn.Size = UDim2.fromOffset(30, 26); min_btn.Position = UDim2.new(1, -74, 0.5, -13); min_btn.BackgroundColor3 = Color3.fromRGB(18, 18, 22); min_btn.Text = "-"; min_btn.TextColor3 = Color3.fromRGB(250, 247, 240); min_btn.Font = UI_FONT; min_btn.TextSize = 16; min_btn.ZIndex = 32; min_btn.Parent = hdr; Instance.new("UICorner", min_btn).CornerRadius = UDim.new(0, 6)
 local close_x_btn = Instance.new("TextButton"); close_x_btn.Size = UDim2.fromOffset(30, 26); close_x_btn.Position = UDim2.new(1, -38, 0.5, -13); close_x_btn.BackgroundColor3 = Color3.fromRGB(142, 34, 48); close_x_btn.Text = "✕"; close_x_btn.TextColor3 = Color3.fromRGB(255, 255, 255); close_x_btn.Font = UI_FONT; close_x_btn.TextSize = 13; close_x_btn.ZIndex = 32; close_x_btn.Parent = hdr; Instance.new("UICorner", close_x_btn).CornerRadius = UDim.new(0, 6)
 
--- Отдельная колонка круглых вкладок слева от меню (не соединена с меню)
 local tab_rail = Instance.new("Frame")
 tab_rail.Name = "ZenleTabRail"
 tab_rail.Size = UDim2.fromOffset(44, MENU_H)
@@ -895,7 +839,7 @@ tab_rail.Parent = gui
 local rail_pill = Instance.new("Frame")
 rail_pill.AnchorPoint = Vector2.new(0.5, 0.5)
 rail_pill.Size = UDim2.fromOffset(36, 36)
-rail_pill.Position = UDim2.fromOffset(22, 22)
+rail_pill.Position = UDim2.fromOffset(22, 24)
 rail_pill.BackgroundColor3 = Color3.fromRGB(218, 168, 62)
 rail_pill.BorderSizePixel = 0
 rail_pill.ZIndex = 37
@@ -903,7 +847,6 @@ rail_pill.Parent = tab_rail
 local rail_pill_corner = Instance.new("UICorner"); rail_pill_corner.CornerRadius = UDim.new(1, 0); rail_pill_corner.Parent = rail_pill
 
 local function sync_tab_rail_position()
-	local w = win.AbsoluteSize.X
 	local h = win.AbsoluteSize.Y
 	local x = win.AbsolutePosition.X - 54
 	local y = win.AbsolutePosition.Y
@@ -954,9 +897,7 @@ local TAB_DEFS = {
 }
 local page_panels, row_frames, alt_panels, dim_labels, all_text_labels, section_headers = {}, {}, {}, {}, {}, {}
 
-local function get_tab_center_y(idx)
-	return 24 + (idx - 1) * 48
-end
+local function get_tab_center_y(idx) return 24 + (idx - 1) * 48 end
 
 local function update_tab_labels(active_idx)
 	local t = THEMES[CFG.theme] or THEMES.Obsidian
@@ -965,9 +906,7 @@ local function update_tab_labels(active_idx)
 		local lbl = tab_labels[name]
 		local btn = tab_btns[name]
 		local is_active = (i == active_idx)
-		if btn then
-			btn.TextColor3 = is_active and Color3.fromRGB(255, 255, 255) or t.text_dim
-		end
+		if btn then btn.TextColor3 = is_active and Color3.fromRGB(255, 255, 255) or t.text_dim end
 		if lbl then
 			lbl.Text = L(def.key)
 			lbl.TextColor3 = t.text
@@ -1074,7 +1013,6 @@ local function add_section(parent, key)
 	table.insert(STATE.lang_callbacks, function() hdr_lbl.Text = string.upper(L(key)) end)
 end
 
--- Сворачиваемое перемещаемое меню кейбиндов
 local kb_win = Instance.new("Frame")
 kb_win.Name = "ZenleKeybinds"
 kb_win.Size = UDim2.fromOffset(204, 180)
@@ -1138,11 +1076,8 @@ local function rebuild_keybinds_hud()
 			if bind_key ~= "None" or active then
 				order += 1
 				local row = Instance.new("Frame")
-				row.LayoutOrder = order
-				row.Size = UDim2.new(1, -2, 0, 24)
-				row.BackgroundColor3 = active and t.row_hover or t.row
-				row.BorderSizePixel = 0
-				row.ZIndex = 47; row.Parent = kb_list
+				row.LayoutOrder = order; row.Size = UDim2.new(1, -2, 0, 24)
+				row.BackgroundColor3 = active and t.row_hover or t.row; row.BorderSizePixel = 0; row.ZIndex = 47; row.Parent = kb_list
 				Instance.new("UICorner", row).CornerRadius = UDim.new(0, 6)
 				local nl = Instance.new("TextLabel")
 				nl.Size = UDim2.new(0.66, -6, 1, 0); nl.Position = UDim2.fromOffset(6, 0); nl.BackgroundTransparency = 1
@@ -1156,12 +1091,10 @@ local function rebuild_keybinds_hud()
 		else
 			order += 1
 			local btn = Instance.new("TextButton")
-			btn.LayoutOrder = order
-			btn.Size = UDim2.new(1, -2, 0, 26)
+			btn.LayoutOrder = order; btn.Size = UDim2.new(1, -2, 0, 26)
 			btn.BackgroundColor3 = active and t.accent or t.row
 			btn.Text = L(item.label_key) .. (active and " [ON]" or " [OFF]")
-			btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-			btn.Font = UI_FONT; btn.TextSize = 10; btn.ZIndex = 47; btn.Parent = kb_list
+			btn.TextColor3 = Color3.fromRGB(255, 255, 255); btn.Font = UI_FONT; btn.TextSize = 10; btn.ZIndex = 47; btn.Parent = kb_list
 			Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
 			btn.MouseButton1Click:Connect(function()
 				CFG[item.key] = not CFG[item.key]
@@ -1188,7 +1121,7 @@ Instance.new("UICorner", xh_menu).CornerRadius = UDim.new(0, 14)
 local xh_menu_stroke = Instance.new("UIStroke"); xh_menu_stroke.Thickness = 1.6; xh_menu_stroke.Parent = xh_menu
 local xh_menu_title = Instance.new("TextLabel"); xh_menu_title.Size = UDim2.new(1, -16, 0, 32); xh_menu_title.Position = UDim2.fromOffset(8, 6); xh_menu_title.BackgroundTransparency = 1; xh_menu_title.Text = L("select_xh"); xh_menu_title.Font = UI_FONT; xh_menu_title.TextSize = 13; xh_menu_title.ZIndex = 71; xh_menu_title.Parent = xh_menu
 
-local xh_grid = Instance.new("Frame"); xh_grid.Size = UDim2.new(1, -20, 1, -48); xh_grid.Position = UDim2.fromOffset(10, 40); xh_grid.BackgroundTransparency = 1; xh_grid.ZIndex = 71; xh_menu.Parent = gui
+local xh_grid = Instance.new("Frame"); xh_grid.Size = UDim2.new(1, -20, 1, -48); xh_grid.Position = UDim2.fromOffset(10, 40); xh_grid.BackgroundTransparency = 1; xh_grid.ZIndex = 71; xh_grid.Parent = xh_menu
 local grid_layout = Instance.new("UIGridLayout")
 grid_layout.CellSize = UDim2.fromOffset(92, 98)
 grid_layout.CellPadding = UDim2.fromOffset(8, 8)
@@ -1198,13 +1131,7 @@ grid_layout.Parent = xh_grid
 
 local xh_style_btns, xh_cards = {}, {}
 for i, s_name in ipairs(CROSSHAIR_STYLES) do
-	local card = Instance.new("TextButton")
-	card.LayoutOrder = i
-	card.Text = ""
-	card.AutoButtonColor = false
-	card.BackgroundColor3 = Color3.fromRGB(15, 15, 19)
-	card.ZIndex = 72
-	card.Parent = xh_grid
+	local card = Instance.new("TextButton"); card.LayoutOrder = i; card.Text = ""; card.AutoButtonColor = false; card.BackgroundColor3 = Color3.fromRGB(15, 15, 19); card.ZIndex = 72; card.Parent = xh_grid
 	Instance.new("UICorner", card).CornerRadius = UDim.new(0, 10)
 	local c_stroke = Instance.new("UIStroke"); c_stroke.Thickness = 1.4; c_stroke.Transparency = 0.65; c_stroke.Parent = card
 	local preview = Instance.new("Frame"); preview.Size = UDim2.new(1, -12, 0, 64); preview.Position = UDim2.fromOffset(6, 6); preview.BackgroundTransparency = 1; preview.ZIndex = 73; preview.Parent = card
@@ -1216,8 +1143,7 @@ end
 local function set_xh_menu_open(open)
 	STATE.xh_picker_open = open
 	if open then
-		xh_menu.Visible = true
-		xh_menu.Size = UDim2.fromOffset(180, 140)
+		xh_menu.Visible = true; xh_menu.Size = UDim2.fromOffset(180, 140)
 		TweenService:Create(xh_menu, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = UDim2.fromOffset(316, 264) }):Play()
 	else
 		local tw = TweenService:Create(xh_menu, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Size = UDim2.fromOffset(180, 140) })
@@ -1252,9 +1178,7 @@ local function set_menu_open(open)
 		strip_tw.Completed:Connect(function()
 			if STATE.menu_open or STATE.close_anim_token ~= token then return end
 			local pull_tw = TweenService:Create(win, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
-				Size = UDim2.fromOffset(2, 18),
-				Position = ISLAND_CENTER_POS,
-				BackgroundTransparency = 0.9,
+				Size = UDim2.fromOffset(2, 18), Position = ISLAND_CENTER_POS, BackgroundTransparency = 0.9,
 			})
 			pull_tw:Play()
 			pull_tw.Completed:Connect(function()
@@ -1503,24 +1427,17 @@ add_toggle(visuals_page, "xh_spin", "xh_spin")
 add_toggle(visuals_page, "xh_theme", "xh_use_theme", sync_crosshair_ui)
 sync_crosshair_ui()
 
--- Вкладка Биндов: поиск + список всех функций по разделам
 local bind_search_box = Instance.new("TextBox")
-bind_search_box.LayoutOrder = next_order()
-bind_search_box.Size = UDim2.new(1, 0, 0, 34)
-bind_search_box.BackgroundColor3 = Color3.fromRGB(15, 15, 19)
-bind_search_box.TextColor3 = Color3.fromRGB(250, 247, 240)
-bind_search_box.PlaceholderText = L("binds_search")
-bind_search_box.Text = ""
-bind_search_box.ClearTextOnFocus = false
+bind_search_box.LayoutOrder = next_order(); bind_search_box.Size = UDim2.new(1, 0, 0, 34)
+bind_search_box.BackgroundColor3 = Color3.fromRGB(15, 15, 19); bind_search_box.TextColor3 = Color3.fromRGB(250, 247, 240)
+bind_search_box.PlaceholderText = L("binds_search"); bind_search_box.Text = ""; bind_search_box.ClearTextOnFocus = false
 bind_search_box.Font = UI_FONT; bind_search_box.TextSize = 12; bind_search_box.ZIndex = 34; bind_search_box.Parent = binds_page
 Instance.new("UICorner", bind_search_box).CornerRadius = UDim.new(0, 7)
 table.insert(row_frames, bind_search_box)
 
 local bind_rows_holder = Instance.new("Frame")
-bind_rows_holder.LayoutOrder = next_order()
-bind_rows_holder.Size = UDim2.new(1, 0, 0, 10)
-bind_rows_holder.BackgroundTransparency = 1
-bind_rows_holder.ZIndex = 33; bind_rows_holder.Parent = binds_page
+bind_rows_holder.LayoutOrder = next_order(); bind_rows_holder.Size = UDim2.new(1, 0, 0, 10)
+bind_rows_holder.BackgroundTransparency = 1; bind_rows_holder.ZIndex = 33; bind_rows_holder.Parent = binds_page
 local bind_rows_layout = Instance.new("UIListLayout"); bind_rows_layout.Padding = UDim.new(0, 4); bind_rows_layout.SortOrder = Enum.SortOrder.LayoutOrder; bind_rows_layout.Parent = bind_rows_holder
 bind_rows_layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
 	bind_rows_holder.Size = UDim2.new(1, 0, 0, bind_rows_layout.AbsoluteContentSize.Y + 6)
@@ -1639,12 +1556,9 @@ p_legit.MouseButton1Click:Connect(function() apply_preset("Legit"); refresh_cfg_
 p_rage.MouseButton1Click:Connect(function() apply_preset("Rage"); refresh_cfg_status() end)
 
 local btn_reset_all = Instance.new("TextButton")
-btn_reset_all.LayoutOrder = next_order()
-btn_reset_all.Size = UDim2.new(1, 0, 0, 34)
-btn_reset_all.BackgroundColor3 = Color3.fromRGB(120, 56, 32)
-btn_reset_all.Text = L("cfg_reset_all")
-btn_reset_all.TextColor3 = Color3.fromRGB(255, 255, 255)
-btn_reset_all.Font = UI_FONT; btn_reset_all.TextSize = 12; btn_reset_all.ZIndex = 34; btn_reset_all.Parent = cfg_page
+btn_reset_all.LayoutOrder = next_order(); btn_reset_all.Size = UDim2.new(1, 0, 0, 34)
+btn_reset_all.BackgroundColor3 = Color3.fromRGB(120, 56, 32); btn_reset_all.Text = L("cfg_reset_all")
+btn_reset_all.TextColor3 = Color3.fromRGB(255, 255, 255); btn_reset_all.Font = UI_FONT; btn_reset_all.TextSize = 12; btn_reset_all.ZIndex = 34; btn_reset_all.Parent = cfg_page
 Instance.new("UICorner", btn_reset_all).CornerRadius = UDim.new(0, 7)
 
 local function reset_all_features(preserve_boot)
@@ -1841,68 +1755,18 @@ local function draw_ring_arrow_outline(center, angle_rad, ring_radius, color)
 	arrow_used += 1
 	local frame = arrow_pool[arrow_used]
 	if not frame then
-		frame = Instance.new("Frame")
-		frame.Name = "ZenleRadarArrow"
-		frame.Size = UDim2.fromOffset(28, 28)
-		frame.AnchorPoint = Vector2.new(0.5, 0.5)
-		frame.BackgroundTransparency = 1
-		frame.ZIndex = 16
-		frame.Parent = esp_layer
-
-		local img = Instance.new("ImageLabel")
-		img.Name = "ArrowSprite"
-		img.Size = UDim2.fromScale(1, 1)
-		img.BackgroundTransparency = 1
-		img.ScaleType = Enum.ScaleType.Fit
-		img.Image = RADAR_ARROW_IMAGE
-		img.Parent = frame
-
-		local body = Instance.new("Frame")
-		body.Name = "Body"
-		body.AnchorPoint = Vector2.new(0.5, 0.5)
-		body.Position = UDim2.fromOffset(14, 15)
-		body.Size = UDim2.fromOffset(16, 18)
-		body.Rotation = 45
-		body.BorderSizePixel = 0
-		body.Parent = frame
-		Instance.new("UICorner", body).CornerRadius = UDim.new(0, 5)
-
-		local tip = Instance.new("Frame")
-		tip.Name = "Tip"
-		tip.AnchorPoint = Vector2.new(0.5, 0.5)
-		tip.Position = UDim2.fromOffset(14, 6)
-		tip.Size = UDim2.fromOffset(9, 9)
-		tip.Rotation = 45
-		tip.BorderSizePixel = 0
-		tip.Parent = frame
-		Instance.new("UICorner", tip).CornerRadius = UDim.new(0, 3)
-
-		local notch = Instance.new("Frame")
-		notch.Name = "Notch"
-		notch.AnchorPoint = Vector2.new(0.5, 0.5)
-		notch.Position = UDim2.fromOffset(14, 24)
-		notch.Size = UDim2.fromOffset(12, 10)
-		notch.Rotation = 45
-		notch.BackgroundColor3 = Color3.fromRGB(6, 6, 8)
-		notch.BorderSizePixel = 0
-		notch.ZIndex = 17
-		notch.Parent = frame
-		Instance.new("UICorner", notch).CornerRadius = UDim.new(0, 3)
-
+		frame = Instance.new("Frame"); frame.Name = "ZenleRadarArrow"; frame.Size = UDim2.fromOffset(28, 28); frame.AnchorPoint = Vector2.new(0.5, 0.5); frame.BackgroundTransparency = 1; frame.ZIndex = 16; frame.Parent = esp_layer
+		local img = Instance.new("ImageLabel"); img.Name = "ArrowSprite"; img.Size = UDim2.fromScale(1, 1); img.BackgroundTransparency = 1; img.ScaleType = Enum.ScaleType.Fit; img.Image = RADAR_ARROW_IMAGE; img.Parent = frame
+		local body = Instance.new("Frame"); body.Name = "Body"; body.AnchorPoint = Vector2.new(0.5, 0.5); body.Position = UDim2.fromOffset(14, 15); body.Size = UDim2.fromOffset(16, 18); body.Rotation = 45; body.BorderSizePixel = 0; body.Parent = frame; Instance.new("UICorner", body).CornerRadius = UDim.new(0, 5)
+		local tip = Instance.new("Frame"); tip.Name = "Tip"; tip.AnchorPoint = Vector2.new(0.5, 0.5); tip.Position = UDim2.fromOffset(14, 6); tip.Size = UDim2.fromOffset(9, 9); tip.Rotation = 45; tip.BorderSizePixel = 0; tip.Parent = frame; Instance.new("UICorner", tip).CornerRadius = UDim.new(0, 3)
+		local notch = Instance.new("Frame"); notch.Name = "Notch"; notch.AnchorPoint = Vector2.new(0.5, 0.5); notch.Position = UDim2.fromOffset(14, 24); notch.Size = UDim2.fromOffset(12, 10); notch.Rotation = 45; notch.BackgroundColor3 = Color3.fromRGB(6, 6, 8); notch.BorderSizePixel = 0; notch.ZIndex = 17; notch.Parent = frame; Instance.new("UICorner", notch).CornerRadius = UDim.new(0, 3)
 		arrow_pool[arrow_used] = frame
 	end
-
 	local rad = math.max(12, ring_radius)
 	frame.Position = UDim2.fromOffset(center.X + math.cos(angle_rad) * rad, center.Y + math.sin(angle_rad) * rad)
 	frame.Rotation = math.deg(angle_rad) + 90
-
-	local img = frame:FindFirstChild("ArrowSprite")
-	local body = frame:FindFirstChild("Body")
-	local tip = frame:FindFirstChild("Tip")
-	local notch = frame:FindFirstChild("Notch")
-	local has_img = (RADAR_ARROW_IMAGE ~= "")
-	local theme_obj = THEMES[CFG.theme] or THEMES.Obsidian
-
+	local img = frame:FindFirstChild("ArrowSprite"); local body = frame:FindFirstChild("Body"); local tip = frame:FindFirstChild("Tip"); local notch = frame:FindFirstChild("Notch")
+	local has_img = (RADAR_ARROW_IMAGE ~= ""); local theme_obj = THEMES[CFG.theme] or THEMES.Obsidian
 	if img then img.Visible = has_img; img.Image = RADAR_ARROW_IMAGE; img.ImageColor3 = color; img.ImageTransparency = 0.05 end
 	if body then body.Visible = not has_img; body.BackgroundColor3 = color end
 	if tip then tip.Visible = not has_img; tip.BackgroundColor3 = color end
