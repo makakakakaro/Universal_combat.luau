@@ -1,11 +1,10 @@
--- language: Luau, file: zenle_suite.lua, target: Roblox mobile executor
+-- language: Luau, file: zenle_suite.lua, target: Roblox mobile & PC executor
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local HttpService = game:GetService("HttpService")
 local Workspace = game:GetService("Workspace")
 local Lighting = game:GetService("Lighting")
-local Stats = game:GetService("Stats")
 local UserInputService = game:GetService("UserInputService")
 local GuiService = game:GetService("GuiService")
 
@@ -42,146 +41,249 @@ local CROSSHAIR_ASSETS = {
 	Glow = "",
 }
 
+local LOCALE = {
+	ru = {
+		title = "ZENLE // SUITE",
+		tab_combat = "Триггербот",
+		tab_aim = "Аимбот",
+		tab_vis = "Визуалы",
+		tab_cfg = "Конфиги",
+		sec_tb_target = "Цель и проверки",
+		sec_tb_timing = "Тайминги и стрельба",
+		sec_tb_tap = "Тап и ввод",
+		sec_ab_target = "Наведение",
+		sec_ab_fov = "FOV и плавность",
+		sec_wh_esp = "ESP",
+		sec_wh_hud = "Оверлеи и радар",
+		sec_wh_xh = "Прицел",
+		sec_cfg_ui = "Интерфейс и тема",
+		sec_cfg_presets = "Пресеты",
+		sec_cfg_mgr = "Менеджер конфигов",
+		confirm_title = "Вы уверены, что хотите закрыть?",
+		confirm_sub = "Скрипт и весь интерфейс будут полностью выгружены.",
+		confirm_yes = "Да, закрыть",
+		confirm_no = "Отмена",
+		del_title = "Удалить конфиг?",
+		del_sub_fmt = "Конфиг \"%s\" будет удалён без возможности восстановления.",
+		del_yes = "Удалить",
+		cfg_placeholder = "Имя конфига...",
+		cfg_save = "Сохранить",
+		cfg_load = "Загрузить",
+		cfg_overwrite = "Перезаписать",
+		cfg_delete = "Удалить",
+		cfg_select_empty = "Нет конфигов",
+		cfg_autoload_toggle = "Автозагрузка конфига",
+		cfg_autoload_slot = "Слот автозагрузки",
+		cfg_autoload_use_sel = "Взять выбранный",
+		script_autoload_toggle = "Автозагрузка скрипта",
+		lang_title = "ВЫБОР ЯЗЫКА",
+		lang_sub = "Выберите язык интерфейса перед запуском меню",
+		pick_tap = "Выбрать точку тапа",
+		test_fire = "Тест выстрела",
+		pick_prompt = "КОСНИСЬ КНОПКИ ОГНЯ НА ЭКРАНЕ",
+		select_xh = "ВЫБОР ПРИЦЕЛА",
+		hitbox = "Хитбокс",
+		tb_enabled = "Триггербот",
+		tb_hold = "Режим удержания",
+		team_check = "Проверка команды",
+		wall_check = "Проверка стен",
+		max_dist = "Макс. дистанция",
+		hit_chance = "Шанс попадания %",
+		delay_ms = "Задержка мс",
+		tap_hold_ms = "Удержание тапа мс",
+		fire_x = "Тап X",
+		fire_y = "Тап Y",
+		tap_y_off = "Смещение Y",
+		ab_enabled = "Аимбот",
+		ab_tool = "Только с оружием",
+		aim_part = "Часть тела",
+		fov_vis = "Показывать круг FOV",
+		fov_always = "FOV всегда виден",
+		fov_rad = "Радиус FOV px",
+		pull_str = "Сила доводки %",
+		predict = "Предсказание",
+		wh_enabled = "ESP включён",
+		wh_theme = "Цвета темы ESP",
+		wh_sky = "Цвет неба под тему",
+		wh_allies = "Игнор союзников",
+		wh_boxes = "Боксы",
+		wh_outline = "Контур",
+		wh_fill = "Заливка",
+		wh_skel = "Скелет",
+		wh_tracers = "Линии (Низ -> Торс)",
+		wh_hud = "Инфо HUD (Аватар + Команда)",
+		wh_radar = "Стрелки 360° по FOV",
+		xh_label = "Прицел",
+		xh_size = "Размер прицела",
+		xh_spin = "Вращение прицела",
+		xh_theme = "Неон темы на прицеле",
+		lang_switch = "Язык: Русский (RU)",
+		pc_mode = "ПК (ЛКМ)",
+		mob_mode = "Мобайл (Тап)",
+		tap_pos_fmt = "Точка тапа: %d, %d (Y%+d) | %s",
+		cfg_fmt = "CFG: %s | АвтоCFG: %s | АвтоСКР: %s",
+		cfg_msg_saved = "Сохранён: %s",
+		cfg_msg_loaded = "Загружен: %s",
+		cfg_msg_overwritten = "Перезаписан: %s",
+		cfg_msg_deleted = "Удалён: %s",
+		cfg_msg_need_name = "Введите имя конфига",
+		cfg_msg_autoload_set = "Слот автозагрузки: %s",
+	},
+	en = {
+		title = "ZENLE // SUITE",
+		tab_combat = "Triggerbot",
+		tab_aim = "Aimbot",
+		tab_vis = "Visuals",
+		tab_cfg = "Configs",
+		sec_tb_target = "Target & Checks",
+		sec_tb_timing = "Timing & Fire",
+		sec_tb_tap = "Tap & Input",
+		sec_ab_target = "Targeting",
+		sec_ab_fov = "FOV & Smoothing",
+		sec_wh_esp = "ESP",
+		sec_wh_hud = "Overlays & Radar",
+		sec_wh_xh = "Crosshair",
+		sec_cfg_ui = "Interface & Theme",
+		sec_cfg_presets = "Presets",
+		sec_cfg_mgr = "Config Manager",
+		confirm_title = "Are you sure you want to close?",
+		confirm_sub = "The script and interface will be completely unloaded.",
+		confirm_yes = "Yes, close",
+		confirm_no = "Cancel",
+		del_title = "Delete config?",
+		del_sub_fmt = "Config \"%s\" will be permanently deleted.",
+		del_yes = "Delete",
+		cfg_placeholder = "Config name...",
+		cfg_save = "Save",
+		cfg_load = "Load",
+		cfg_overwrite = "Overwrite",
+		cfg_delete = "Delete",
+		cfg_select_empty = "No configs",
+		cfg_autoload_toggle = "Config Autoload",
+		cfg_autoload_slot = "Autoload Slot",
+		cfg_autoload_use_sel = "Use Selected",
+		script_autoload_toggle = "Script Autoload",
+		lang_title = "SELECT LANGUAGE",
+		lang_sub = "Choose interface language before opening the menu",
+		pick_tap = "Pick Tap Pos",
+		test_fire = "Test Fire",
+		pick_prompt = "TAP THE FIRE BUTTON ON SCREEN",
+		select_xh = "SELECT CROSSHAIR",
+		hitbox = "Hitbox",
+		tb_enabled = "Triggerbot",
+		tb_hold = "Hold Mode",
+		team_check = "Team Check",
+		wall_check = "Wall Check",
+		max_dist = "Max Dist",
+		hit_chance = "Hit Chance %",
+		delay_ms = "Delay ms",
+		tap_hold_ms = "Tap Hold ms",
+		fire_x = "Fire X",
+		fire_y = "Fire Y",
+		tap_y_off = "Tap Y Offset",
+		ab_enabled = "Aimbot Enabled",
+		ab_tool = "Only With Tool",
+		aim_part = "Aim Part",
+		fov_vis = "Show FOV Circle",
+		fov_always = "FOV Always Visible",
+		fov_rad = "FOV Radius px",
+		pull_str = "Pull Strength %",
+		predict = "Prediction",
+		wh_enabled = "ESP Master",
+		wh_theme = "ESP Theme Colors",
+		wh_sky = "Sky Theme Color",
+		wh_allies = "Ignore Allies",
+		wh_boxes = "Boxes",
+		wh_outline = "Outline",
+		wh_fill = "Fill",
+		wh_skel = "Skeleton",
+		wh_tracers = "Tracers (Bottom->Torso)",
+		wh_hud = "Info HUD (Avatar+Team)",
+		wh_radar = "360 FOV Ring Arrows",
+		xh_label = "Crosshair",
+		xh_size = "Crosshair Size",
+		xh_spin = "Crosshair Spin",
+		xh_theme = "Crosshair Neon Theme",
+		lang_switch = "Language: English (EN)",
+		pc_mode = "PC (LMB)",
+		mob_mode = "Mobile (Tap)",
+		tap_pos_fmt = "Tap Pos: %d, %d (Y%+d) | %s",
+		cfg_fmt = "CFG: %s | AutoCFG: %s | AutoSCR: %s",
+		cfg_msg_saved = "Saved: %s",
+		cfg_msg_loaded = "Loaded: %s",
+		cfg_msg_overwritten = "Overwritten: %s",
+		cfg_msg_deleted = "Deleted: %s",
+		cfg_msg_need_name = "Enter a config name",
+		cfg_msg_autoload_set = "Autoload slot: %s",
+	},
+}
+
 local THEMES = {
 	Ocean = {
-		bg_deep = Color3.fromRGB(3, 5, 9),
-		bg = Color3.fromRGB(6, 9, 15),
-		panel = Color3.fromRGB(9, 13, 21),
-		panel_alt = Color3.fromRGB(7, 10, 17),
-		row = Color3.fromRGB(13, 18, 29),
-		row_hover = Color3.fromRGB(19, 27, 42),
-		hdr = Color3.fromRGB(10, 14, 23),
-		accent = Color3.fromRGB(46, 132, 232),
-		accent_dim = Color3.fromRGB(22, 60, 108),
-		neon = Color3.fromRGB(64, 198, 255),
-		stroke = Color3.fromRGB(26, 40, 64),
-		fov = Color3.fromRGB(88, 196, 255),
-		sky = Color3.fromRGB(18, 52, 96),
-		text = Color3.fromRGB(236, 243, 255),
+		bg_deep = Color3.fromRGB(3, 5, 9), bg = Color3.fromRGB(6, 9, 15), panel = Color3.fromRGB(9, 13, 21),
+		panel_alt = Color3.fromRGB(7, 10, 17), row = Color3.fromRGB(13, 18, 29), row_hover = Color3.fromRGB(19, 27, 42),
+		hdr = Color3.fromRGB(10, 14, 23), accent = Color3.fromRGB(46, 132, 232), accent_dim = Color3.fromRGB(22, 60, 108),
+		neon = Color3.fromRGB(64, 198, 255), stroke = Color3.fromRGB(26, 40, 64), fov = Color3.fromRGB(88, 196, 255),
+		sky = Color3.fromRGB(18, 68, 136), sky_zenith = Color3.fromRGB(8, 24, 58), text = Color3.fromRGB(236, 243, 255),
 		text_dim = Color3.fromRGB(128, 152, 188),
 	},
 	Crimson = {
-		bg_deep = Color3.fromRGB(6, 2, 4),
-		bg = Color3.fromRGB(10, 4, 7),
-		panel = Color3.fromRGB(15, 7, 11),
-		panel_alt = Color3.fromRGB(11, 5, 8),
-		row = Color3.fromRGB(21, 10, 15),
-		row_hover = Color3.fromRGB(32, 15, 23),
-		hdr = Color3.fromRGB(17, 8, 12),
-		accent = Color3.fromRGB(204, 42, 72),
-		accent_dim = Color3.fromRGB(98, 20, 36),
-		neon = Color3.fromRGB(255, 68, 118),
-		stroke = Color3.fromRGB(64, 22, 34),
-		fov = Color3.fromRGB(255, 92, 128),
-		sky = Color3.fromRGB(86, 18, 32),
-		text = Color3.fromRGB(255, 238, 242),
+		bg_deep = Color3.fromRGB(6, 2, 4), bg = Color3.fromRGB(10, 4, 7), panel = Color3.fromRGB(15, 7, 11),
+		panel_alt = Color3.fromRGB(11, 5, 8), row = Color3.fromRGB(21, 10, 15), row_hover = Color3.fromRGB(32, 15, 23),
+		hdr = Color3.fromRGB(17, 8, 12), accent = Color3.fromRGB(204, 42, 72), accent_dim = Color3.fromRGB(98, 20, 36),
+		neon = Color3.fromRGB(255, 68, 118), stroke = Color3.fromRGB(64, 22, 34), fov = Color3.fromRGB(255, 92, 128),
+		sky = Color3.fromRGB(122, 22, 44), sky_zenith = Color3.fromRGB(38, 6, 16), text = Color3.fromRGB(255, 238, 242),
 		text_dim = Color3.fromRGB(184, 132, 146),
 	},
 	Emerald = {
-		bg_deep = Color3.fromRGB(3, 6, 5),
-		bg = Color3.fromRGB(5, 10, 8),
-		panel = Color3.fromRGB(8, 15, 12),
-		panel_alt = Color3.fromRGB(6, 11, 9),
-		row = Color3.fromRGB(12, 21, 17),
-		row_hover = Color3.fromRGB(18, 32, 26),
-		hdr = Color3.fromRGB(9, 16, 13),
-		accent = Color3.fromRGB(32, 176, 118),
-		accent_dim = Color3.fromRGB(16, 80, 56),
-		neon = Color3.fromRGB(52, 245, 168),
-		stroke = Color3.fromRGB(22, 58, 45),
-		fov = Color3.fromRGB(78, 235, 172),
-		sky = Color3.fromRGB(16, 66, 48),
-		text = Color3.fromRGB(234, 255, 246),
+		bg_deep = Color3.fromRGB(3, 6, 5), bg = Color3.fromRGB(5, 10, 8), panel = Color3.fromRGB(8, 15, 12),
+		panel_alt = Color3.fromRGB(6, 11, 9), row = Color3.fromRGB(12, 21, 17), row_hover = Color3.fromRGB(18, 32, 26),
+		hdr = Color3.fromRGB(9, 16, 13), accent = Color3.fromRGB(32, 176, 118), accent_dim = Color3.fromRGB(16, 80, 56),
+		neon = Color3.fromRGB(52, 245, 168), stroke = Color3.fromRGB(22, 58, 45), fov = Color3.fromRGB(78, 235, 172),
+		sky = Color3.fromRGB(18, 92, 66), sky_zenith = Color3.fromRGB(6, 30, 22), text = Color3.fromRGB(234, 255, 246),
 		text_dim = Color3.fromRGB(128, 174, 156),
 	},
 	Void = {
-		bg_deep = Color3.fromRGB(2, 2, 4),
-		bg = Color3.fromRGB(5, 5, 9),
-		panel = Color3.fromRGB(8, 8, 14),
-		panel_alt = Color3.fromRGB(6, 6, 11),
-		row = Color3.fromRGB(12, 12, 20),
-		row_hover = Color3.fromRGB(19, 18, 32),
-		hdr = Color3.fromRGB(9, 9, 16),
-		accent = Color3.fromRGB(134, 82, 238),
-		accent_dim = Color3.fromRGB(62, 36, 114),
-		neon = Color3.fromRGB(188, 104, 255),
-		stroke = Color3.fromRGB(42, 32, 68),
-		fov = Color3.fromRGB(172, 128, 255),
-		sky = Color3.fromRGB(46, 22, 86),
-		text = Color3.fromRGB(244, 238, 255),
+		bg_deep = Color3.fromRGB(2, 2, 4), bg = Color3.fromRGB(5, 5, 9), panel = Color3.fromRGB(8, 8, 14),
+		panel_alt = Color3.fromRGB(6, 6, 11), row = Color3.fromRGB(12, 12, 20), row_hover = Color3.fromRGB(19, 18, 32),
+		hdr = Color3.fromRGB(9, 9, 16), accent = Color3.fromRGB(134, 82, 238), accent_dim = Color3.fromRGB(62, 36, 114),
+		neon = Color3.fromRGB(188, 104, 255), stroke = Color3.fromRGB(42, 32, 68), fov = Color3.fromRGB(172, 128, 255),
+		sky = Color3.fromRGB(78, 34, 146), sky_zenith = Color3.fromRGB(22, 8, 48), text = Color3.fromRGB(244, 238, 255),
 		text_dim = Color3.fromRGB(150, 140, 178),
 	},
 	Obsidian = {
-		bg_deep = Color3.fromRGB(2, 2, 3),
-		bg = Color3.fromRGB(6, 6, 8),
-		panel = Color3.fromRGB(10, 10, 13),
-		panel_alt = Color3.fromRGB(7, 7, 10),
-		row = Color3.fromRGB(15, 15, 19),
-		row_hover = Color3.fromRGB(23, 23, 29),
-		hdr = Color3.fromRGB(11, 11, 14),
-		accent = Color3.fromRGB(218, 168, 62),
-		accent_dim = Color3.fromRGB(98, 76, 28),
-		neon = Color3.fromRGB(255, 208, 96),
-		stroke = Color3.fromRGB(52, 46, 34),
-		fov = Color3.fromRGB(255, 204, 92),
-		sky = Color3.fromRGB(74, 56, 24),
-		text = Color3.fromRGB(250, 247, 240),
+		bg_deep = Color3.fromRGB(2, 2, 3), bg = Color3.fromRGB(6, 6, 8), panel = Color3.fromRGB(10, 10, 13),
+		panel_alt = Color3.fromRGB(7, 7, 10), row = Color3.fromRGB(15, 15, 19), row_hover = Color3.fromRGB(23, 23, 29),
+		hdr = Color3.fromRGB(11, 11, 14), accent = Color3.fromRGB(218, 168, 62), accent_dim = Color3.fromRGB(98, 76, 28),
+		neon = Color3.fromRGB(255, 208, 96), stroke = Color3.fromRGB(52, 46, 34), fov = Color3.fromRGB(255, 204, 92),
+		sky = Color3.fromRGB(112, 84, 34), sky_zenith = Color3.fromRGB(24, 19, 12), text = Color3.fromRGB(250, 247, 240),
 		text_dim = Color3.fromRGB(164, 158, 144),
 	},
 }
 
 local CFG = {
+	lang = "ru",
 	theme = "Obsidian",
-
-	-- Triggerbot
-	tb_enabled = true,
-	tb_hold_mode = true,
-	tb_team_check = true,
-	tb_wall_check = true,
-	tb_hitbox_idx = 3,
-	tb_hit_chance = 100,
-	tb_reaction_ms = 30,
-	tb_cooldown_ms = 140,
-	tb_tap_hold_ms = 35,
-	tb_max_dist = 500,
-	tb_fire_x = math.floor(vw * 0.85),
-	tb_fire_y = math.floor(vh * 0.72),
-	tb_pick_y_offset = 0,
-
-	-- Aimbot
-	ab_enabled = false,
-	ab_only_with_tool = true,
-	ab_team_check = true,
-	ab_wall_check = true,
-	ab_hitbox_idx = 1,
-	ab_fov_radius = 150,
-	ab_fov_visible = true,
-	ab_fov_show_always = true,
-	ab_pull_strength = 35,
-	ab_max_dist = 600,
-	ab_predict = 0.05,
-
-	-- Visuals
-	wh_enabled = true,
-	wh_theme_colors = true,
-	wh_sky_theme = false,
-	wh_team_check = true,
-	wh_ignore_allies = true,
-	wh_boxes = true,
-	wh_fill = true,
-	wh_outline = true,
-	wh_skeleton = true,
-	wh_tracers = true,
-	wh_info_hud = true,
-	wh_radar_360 = true,
-	wh_max_dist = 500,
-
-	-- Custom Crosshair
-	xh_style_idx = 1,
-	xh_size = 54,
-	xh_spin = true,
-	xh_use_theme = true,
+	cfg_autoload_enabled = false,
+	cfg_autoload_name = "Default",
+	script_autoload_enabled = false,
+	tb_enabled = true, tb_hold_mode = true, tb_team_check = true, tb_wall_check = true,
+	tb_hitbox_idx = 3, tb_hit_chance = 100, tb_reaction_ms = 30, tb_cooldown_ms = 140,
+	tb_tap_hold_ms = 35, tb_max_dist = 500, tb_fire_x = math.floor(vw * 0.85),
+	tb_fire_y = math.floor(vh * 0.72), tb_pick_y_offset = 0,
+	ab_enabled = false, ab_only_with_tool = true, ab_team_check = true, ab_wall_check = true,
+	ab_hitbox_idx = 1, ab_fov_radius = 150, ab_fov_visible = true, ab_fov_show_always = true,
+	ab_pull_strength = 35, ab_max_dist = 600, ab_predict = 0.05,
+	wh_enabled = true, wh_theme_colors = true, wh_sky_theme = false, wh_team_check = true,
+	wh_ignore_allies = true, wh_boxes = true, wh_fill = true, wh_outline = true,
+	wh_skeleton = true, wh_tracers = true, wh_info_hud = true, wh_radar_360 = true, wh_max_dist = 500,
+	xh_style_idx = 1, xh_size = 34, xh_spin = true, xh_use_theme = true,
 }
+
+local function L(key)
+	local dict = LOCALE[CFG.lang] or LOCALE.ru
+	return dict[key] or LOCALE.en[key] or key
+end
 
 local PRESETS = {
 	Legit = {
@@ -202,9 +304,14 @@ local PRESETS = {
 	},
 }
 
+local MEMORY_CFGS = {
+	Default = {},
+}
+
 local CFG_FOLDER = "ZenleConfigs"
+local BOOT_FILE = "ZenleConfigs/_boot.json"
 local CFG_KEYS = {
-	"theme",
+	"lang", "theme", "cfg_autoload_enabled", "cfg_autoload_name", "script_autoload_enabled",
 	"tb_enabled", "tb_hold_mode", "tb_team_check", "tb_wall_check", "tb_hitbox_idx",
 	"tb_hit_chance", "tb_reaction_ms", "tb_cooldown_ms", "tb_tap_hold_ms", "tb_max_dist",
 	"tb_fire_x", "tb_fire_y", "tb_pick_y_offset",
@@ -216,266 +323,245 @@ local CFG_KEYS = {
 }
 
 local STATE = {
-	menu_open = false,
-	active_tab_idx = 1,
-	active_cfg = "Custom",
-	armed_at = nil,
-	last_shot = 0,
-	picking_tap = false,
-	touch_id_counter = 9000,
-	active_touch_id = nil,
-	holding_touch = false,
-	holding_mouse = false,
-	hold_x = nil,
-	hold_y = nil,
-	last_input_mode = "Touch",
-	avatars = {},
-	my_avatar = "",
-	sync_callbacks = {},
-	theme_callbacks = {},
-	spawned_tool_names = { ZenleTestTool = true },
-	xh_angle = 0,
-	last_scrub_ms = 0,
-	orig_lighting = nil,
-	close_anim_token = 0,
+	menu_open = false, confirm_open = false, lang_open = false, xh_picker_open = false,
+	cfg_dd_open = false, auto_dd_open = false,
+	active_tab_idx = 1, tab_anim_token = 0,
+	active_cfg = "Default", selected_cfg = "Default",
+	armed_at = nil, last_shot = 0, picking_tap = false,
+	touch_id_counter = 9000, active_touch_id = nil,
+	holding_touch = false, holding_mouse = false, hold_x = nil, hold_y = nil,
+	last_input_mode = "Auto", avatars = {}, my_avatar = "",
+	sync_callbacks = {}, theme_callbacks = {}, lang_callbacks = {},
+	xh_angle = 0, last_scrub_ms = 0, orig_lighting = nil, sky_cc = nil,
+	close_anim_token = 0, unloaded = false, queued_teleport = false,
 }
-
--- Звуки (пузырьки вкл/выкл + шёрканье слайдера)
-local sound_folder = Instance.new("Folder")
-sound_folder.Name = "ZenleSounds"
-sound_folder.Parent = Workspace
-
-local function make_sound(name, pitch, vol)
-	local s = Instance.new("Sound")
-	s.Name = name
-	s.SoundId = "rbxasset://sounds/electronicpingshort.wav"
-	s.PlaybackSpeed = pitch
-	s.Volume = vol
-	s.Parent = sound_folder
-	return s
-end
-
-local sfx_on_1 = make_sound("On1", 1.75, 0.22)
-local sfx_on_2 = make_sound("On2", 2.25, 0.24)
-local sfx_off_1 = make_sound("Off1", 1.05, 0.22)
-local sfx_off_2 = make_sound("Off2", 0.78, 0.24)
-
-local sfx_scrub = Instance.new("Sound")
-sfx_scrub.Name = "SliderScrub"
-sfx_scrub.SoundId = "rbxasset://sounds/impact_soft.wav"
-sfx_scrub.Volume = 0.14
-sfx_scrub.Parent = sound_folder
-
-local function play_toggle_bubbles(is_on)
-	task.spawn(function()
-		local s1 = is_on and sfx_on_1 or sfx_off_1
-		local s2 = is_on and sfx_on_2 or sfx_off_2
-		pcall(function() s1:Play() end)
-		task.wait(0.055)
-		pcall(function() s2:Play() end)
-	end)
-end
-
-local function play_slider_scrub(ratio)
-	local now = os.clock() * 1000
-	if (now - STATE.last_scrub_ms) < 42 then return end
-	STATE.last_scrub_ms = now
-	pcall(function()
-		sfx_scrub.PlaybackSpeed = 0.85 + math.clamp(ratio, 0, 1) * 0.75
-		sfx_scrub:Play()
-	end)
-end
-
--- Небо под тему
-local function capture_lighting()
-	if STATE.orig_lighting then return end
-	STATE.orig_lighting = {
-		Ambient = Lighting.Ambient,
-		OutdoorAmbient = Lighting.OutdoorAmbient,
-		ColorShift_Top = Lighting.ColorShift_Top,
-		FogColor = Lighting.FogColor,
-	}
-end
-
-local function apply_sky_theme()
-	local t = THEMES[CFG.theme] or THEMES.Obsidian
-	if CFG.wh_sky_theme then
-		capture_lighting()
-		TweenService:Create(Lighting, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-			Ambient = t.sky:Lerp(Color3.new(0, 0, 0), 0.45),
-			OutdoorAmbient = t.sky,
-			ColorShift_Top = t.neon:Lerp(t.sky, 0.7),
-			FogColor = t.sky,
-		}):Play()
-		local atmo = Lighting:FindFirstChildOfClass("Atmosphere")
-		if atmo then
-			TweenService:Create(atmo, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-				Color = t.sky:Lerp(t.accent, 0.35),
-				Decay = t.bg_deep,
-			}):Play()
-		end
-	elseif STATE.orig_lighting then
-		local o = STATE.orig_lighting
-		TweenService:Create(Lighting, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-			Ambient = o.Ambient,
-			OutdoorAmbient = o.OutdoorAmbient,
-			ColorShift_Top = o.ColorShift_Top,
-			FogColor = o.FogColor,
-		}):Play()
-	end
-end
 
 local function has_fs()
 	return (typeof(writefile) == "function" and typeof(readfile) == "function" and typeof(isfile) == "function")
 end
 
 local function ensure_cfg_dir()
-	if typeof(makefolder) == "function" and (not isfolder or not isfolder(CFG_FOLDER)) then
-		pcall(makefolder, CFG_FOLDER)
+	if typeof(makefolder) == "function" and (not isfolder or not isfolder(CFG_FOLDER)) then pcall(makefolder, CFG_FOLDER) end
+end
+
+local function sanitize_cfg_name(name)
+	return string.gsub(tostring(name or ""), "[^%w_%-]", "")
+end
+
+local function cfg_path(name)
+	return CFG_FOLDER .. "/" .. name .. ".json"
+end
+
+local function save_boot_state()
+	if not has_fs() then return end
+	ensure_cfg_dir()
+	local payload = {
+		lang = CFG.lang,
+		cfg_autoload_enabled = CFG.cfg_autoload_enabled,
+		cfg_autoload_name = CFG.cfg_autoload_name,
+		script_autoload_enabled = CFG.script_autoload_enabled,
+	}
+	pcall(writefile, BOOT_FILE, HttpService:JSONEncode(payload))
+end
+
+local function load_boot_state()
+	if not has_fs() then return nil end
+	local ok, exists = pcall(isfile, BOOT_FILE)
+	if not (ok and exists) then return nil end
+	local rok, raw = pcall(readfile, BOOT_FILE)
+	if not (rok and raw) then return nil end
+	local dok, decoded = pcall(HttpService.JSONDecode, HttpService, raw)
+	return (dok and type(decoded) == "table") and decoded or nil
+end
+
+local function queue_script_autoload()
+	if not CFG.script_autoload_enabled or STATE.queued_teleport or STATE.unloaded then return end
+	local q = queue_on_teleport or queueonteleport
+	if typeof(q) ~= "function" then return end
+	local src = [[
+		if game:IsLoaded() == false then game.Loaded:Wait() end
+		local fs_ok = (typeof(isfile) == "function" and typeof(readfile) == "function")
+		if fs_ok and isfile("ZenleConfigs/_boot.json") then
+			local ok, data = pcall(function() return game:GetService("HttpService"):JSONDecode(readfile("ZenleConfigs/_boot.json")) end)
+			if ok and type(data) == "table" and data.script_autoload_enabled and isfile("zenle_suite.lua") then
+				loadstring(readfile("zenle_suite.lua"))()
+			end
+		end
+	]]
+	if pcall(q, src) then STATE.queued_teleport = true end
+end
+
+local function is_pc_control_mode()
+	if UserInputService.TouchEnabled and not UserInputService.MouseEnabled then return false end
+	if UserInputService.MouseEnabled and not UserInputService.TouchEnabled then return true end
+	if STATE.last_input_mode == "Mouse" or STATE.last_input_mode == "Keyboard" then return true end
+	if STATE.last_input_mode == "Touch" then return false end
+	return UserInputService.MouseEnabled == true
+end
+
+UserInputService.LastInputTypeChanged:Connect(function(last_type)
+	if last_type == Enum.UserInputType.Touch then STATE.last_input_mode = "Touch"
+	elseif last_type == Enum.UserInputType.MouseButton1 or last_type == Enum.UserInputType.MouseButton2 or last_type == Enum.UserInputType.MouseMovement then STATE.last_input_mode = "Mouse"
+	elseif last_type == Enum.UserInputType.Keyboard then STATE.last_input_mode = "Keyboard" end
+end)
+
+local sound_folder = Instance.new("Folder"); sound_folder.Name = "ZenleSounds"; sound_folder.Parent = Workspace
+local function make_bubble(name, sound_id, base_pitch, vol)
+	local s = Instance.new("Sound"); s.Name = name; s.SoundId = sound_id; s.PlaybackSpeed = base_pitch; s.Volume = vol; s.Parent = sound_folder; return s
+end
+local POP_ID = "rbxasset://sounds/action_get_up.wav"
+local BUBBLE_ALT_ID = "rbxasset://sounds/impact_water.wav"
+local sfx_on_1 = make_bubble("On1", POP_ID, 1.55, 0.28)
+local sfx_on_2 = make_bubble("On2", POP_ID, 1.92, 0.30)
+local sfx_off_1 = make_bubble("Off1", BUBBLE_ALT_ID, 1.15, 0.24)
+local sfx_off_2 = make_bubble("Off2", BUBBLE_ALT_ID, 0.86, 0.26)
+local sfx_swoosh = make_bubble("Swoosh", "rbxasset://sounds/swoosh.wav", 1.05, 0.36)
+local sfx_scrub = Instance.new("Sound"); sfx_scrub.Name = "SliderScrub"; sfx_scrub.SoundId = "rbxasset://sounds/impact_soft.wav"; sfx_scrub.Volume = 0.14; sfx_scrub.Parent = sound_folder
+
+local function play_toggle_bubbles(is_on)
+	task.spawn(function()
+		local s1, s2 = is_on and sfx_on_1 or sfx_off_1, is_on and sfx_on_2 or sfx_off_2
+		pcall(function() s1.TimePosition = 0; s1:Play() end)
+		task.wait(0.065)
+		pcall(function() s2.TimePosition = 0; s2:Play() end)
+	end)
+end
+
+local function play_swoosh() pcall(function() sfx_swoosh.TimePosition = 0; sfx_swoosh:Play() end) end
+local function play_slider_scrub(ratio)
+	local now = os.clock() * 1000
+	if (now - STATE.last_scrub_ms) < 42 then return end
+	STATE.last_scrub_ms = now
+	pcall(function() sfx_scrub.PlaybackSpeed = 0.85 + math.clamp(ratio, 0, 1) * 0.75; sfx_scrub:Play() end)
+end
+
+local function capture_lighting()
+	if STATE.orig_lighting then return end
+	STATE.orig_lighting = {
+		Ambient = Lighting.Ambient, OutdoorAmbient = Lighting.OutdoorAmbient,
+		ColorShift_Top = Lighting.ColorShift_Top, FogColor = Lighting.FogColor,
+		ClockTime = Lighting.ClockTime, Brightness = Lighting.Brightness,
+	}
+end
+
+local function ensure_sky_cc()
+	if STATE.sky_cc and STATE.sky_cc.Parent then return STATE.sky_cc end
+	local cc = Instance.new("ColorCorrectionEffect"); cc.Name = "ZenleSkyTint"; cc.Enabled = false; cc.Parent = Lighting
+	STATE.sky_cc = cc; return cc
+end
+
+local function apply_sky_theme()
+	local t = THEMES[CFG.theme] or THEMES.Obsidian
+	local cc = ensure_sky_cc()
+	if CFG.wh_sky_theme then
+		capture_lighting()
+		local sky = Lighting:FindFirstChildOfClass("Sky") or Instance.new("Sky")
+		sky.Name = "ZenleThemeSky"; sky.Parent = Lighting
+		sky.SkyboxBk, sky.SkyboxDn, sky.SkyboxFt, sky.SkyboxLf, sky.SkyboxRt, sky.SkyboxUp = "", "", "", "", "", ""
+		sky.SunTextureId, sky.MoonTextureId = "", ""
+		cc.Enabled = true
+		TweenService:Create(cc, TweenInfo.new(0.35), { TintColor = t.sky:Lerp(Color3.new(1, 1, 1), 0.35), Contrast = 0.08, Saturation = 0.14 }):Play()
+		TweenService:Create(Lighting, TweenInfo.new(0.35), { Ambient = t.sky_zenith, OutdoorAmbient = t.sky, ColorShift_Top = t.neon, FogColor = t.sky, Brightness = 1.15 }):Play()
+	elseif STATE.orig_lighting then
+		local o = STATE.orig_lighting; cc.Enabled = false
+		TweenService:Create(Lighting, TweenInfo.new(0.35), { Ambient = o.Ambient, OutdoorAmbient = o.OutdoorAmbient, ColorShift_Top = o.ColorShift_Top, FogColor = o.FogColor, ClockTime = o.ClockTime, Brightness = o.Brightness }):Play()
 	end
 end
 
-local function cfg_path(slot)
-	return CFG_FOLDER .. "/" .. slot .. ".json"
+local function list_configs()
+	local set = {}
+	for k in pairs(MEMORY_CFGS) do set[k] = true end
+	if has_fs() and typeof(listfiles) == "function" then
+		ensure_cfg_dir()
+		local ok, files = pcall(listfiles, CFG_FOLDER)
+		if ok and type(files) == "table" then
+			for _, f in ipairs(files) do
+				local base = string.match(tostring(f), "([^/\\]+)%.json$")
+				if base and base ~= "" and base ~= "_boot" then set[base] = true end
+			end
+		end
+	end
+	local list = {}; for k in pairs(set) do table.insert(list, k) end
+	table.sort(list); return list
 end
 
 local function apply_theme_ui()
 	local t = THEMES[CFG.theme] or THEMES.Obsidian
-	for _, fn in ipairs(STATE.theme_callbacks) do
-		pcall(fn, t)
-	end
+	for _, fn in ipairs(STATE.theme_callbacks) do pcall(fn, t) end
 	apply_sky_theme()
 end
 
+local function apply_lang_ui()
+	for _, fn in ipairs(STATE.lang_callbacks) do pcall(fn) end
+end
+
 local function refresh_all_ui()
-	for _, fn in ipairs(STATE.sync_callbacks) do
-		pcall(fn)
-	end
-	apply_theme_ui()
+	for _, fn in ipairs(STATE.sync_callbacks) do pcall(fn) end
+	apply_lang_ui(); apply_theme_ui()
 end
 
 local function apply_preset(name)
-	local p = PRESETS[name]
-	if not p then return end
-	for k, v in pairs(p) do
-		CFG[k] = v
-	end
-	STATE.active_cfg = name
-	refresh_all_ui()
+	local p = PRESETS[name]; if not p then return end
+	for k, v in pairs(p) do CFG[k] = v end
+	STATE.active_cfg = name; refresh_all_ui()
 end
 
-local function save_slot(slot)
-	local data = {}
-	for _, k in ipairs(CFG_KEYS) do
-		data[k] = CFG[k]
-	end
-	PRESETS[slot] = data
-	STATE.active_cfg = slot
-	if has_fs() then
-		ensure_cfg_dir()
-		pcall(writefile, cfg_path(slot), HttpService:JSONEncode(data))
-	end
+local function snapshot_cfg()
+	local data = {}; for _, k in ipairs(CFG_KEYS) do data[k] = CFG[k] end; return data
 end
 
-local function load_slot(slot)
+local function save_named_cfg(raw_name, is_overwrite)
+	local name = sanitize_cfg_name(raw_name)
+	if name == "" then return false, L("cfg_msg_need_name") end
+	local data = snapshot_cfg(); MEMORY_CFGS[name] = data
+	if has_fs() then ensure_cfg_dir(); pcall(writefile, cfg_path(name), HttpService:JSONEncode(data)) end
+	STATE.selected_cfg, STATE.active_cfg = name, name
+	if CFG.cfg_autoload_enabled and CFG.cfg_autoload_name == name then save_boot_state() end
+	return true, string.format(L(is_overwrite and "cfg_msg_overwritten" or "cfg_msg_saved"), name)
+end
+
+local function load_named_cfg(name)
+	if not name or name == "" then return false, L("cfg_msg_need_name") end
+	local decoded = nil
 	if has_fs() then
-		local path = cfg_path(slot)
+		local path = cfg_path(name)
 		local ok, exists = pcall(isfile, path)
 		if ok and exists then
 			local rok, raw = pcall(readfile, path)
 			if rok and raw then
-				local dok, decoded = pcall(HttpService.JSONDecode, HttpService, raw)
-				if dok and type(decoded) == "table" then
-					for k, v in pairs(decoded) do
-						if CFG[k] ~= nil then
-							CFG[k] = v
-						end
-					end
-					STATE.active_cfg = slot
-					refresh_all_ui()
-					return true
-				end
+				local dok, res = pcall(HttpService.JSONDecode, HttpService, raw)
+				if dok and type(res) == "table" then decoded = res end
 			end
 		end
 	end
-	if PRESETS[slot] then
-		apply_preset(slot)
-		return true
+	if not decoded then decoded = MEMORY_CFGS[name] end
+	if not decoded then return false, L("cfg_select_empty") end
+	for k, v in pairs(decoded) do if CFG[k] ~= nil then CFG[k] = v end end
+	STATE.active_cfg, STATE.selected_cfg = name, name
+	refresh_all_ui()
+	queue_script_autoload()
+	return true, string.format(L("cfg_msg_loaded"), name)
+end
+
+local function delete_named_cfg(name)
+	if not name or name == "" then return false, L("cfg_msg_need_name") end
+	MEMORY_CFGS[name] = nil
+	if has_fs() and typeof(delfile) == "function" then
+		local path = cfg_path(name)
+		local ok, exists = pcall(isfile, path)
+		if ok and exists then pcall(delfile, path) end
 	end
-	return false
+	local remaining = list_configs()
+	STATE.selected_cfg = remaining[1] or ""
+	if STATE.active_cfg == name then STATE.active_cfg = STATE.selected_cfg end
+	if CFG.cfg_autoload_name == name then CFG.cfg_autoload_name = STATE.selected_cfg; save_boot_state() end
+	return true, string.format(L("cfg_msg_deleted"), name)
 end
 
 local function get_equipped_tool()
-	local char = LocalPlayer.Character
-	if not char then return nil end
-	for _, child in ipairs(char:GetChildren()) do
-		if child:IsA("Tool") then
-			return child
-		end
-	end
+	local char = LocalPlayer.Character; if not char then return nil end
+	for _, child in ipairs(char:GetChildren()) do if child:IsA("Tool") then return child end end
 	return nil
-end
-
-local function sanitize_tool_name(raw_name)
-	local trimmed = string.match(tostring(raw_name or ""), "^%s*(.-)%s*$")
-	if trimmed == "" then
-		return "ZenleTestTool"
-	end
-	return trimmed
-end
-
-local function give_test_tool(equip_now, custom_name)
-	local backpack = LocalPlayer:FindFirstChildOfClass("Backpack")
-	local char = LocalPlayer.Character
-	if not backpack and not char then return false, "No Backpack/Character" end
-
-	local tool_name = sanitize_tool_name(custom_name)
-	STATE.spawned_tool_names[tool_name] = true
-
-	local tool = Instance.new("Tool")
-	tool.Name = tool_name
-	tool.RequiresHandle = true
-	tool.CanBeDropped = true
-
-	local handle = Instance.new("Part")
-	handle.Name = "Handle"
-	handle.Size = Vector3.new(0.4, 0.4, 2.2)
-	handle.Material = Enum.Material.Neon
-	handle.Color = Color3.fromRGB(70, 190, 255)
-	handle.CanCollide = false
-	handle.Massless = true
-	handle.Parent = tool
-
-	local ok, err = pcall(function()
-		if equip_now and char then
-			tool.Parent = char
-		elseif backpack then
-			tool.Parent = backpack
-		else
-			tool.Parent = char
-		end
-	end)
-	if not ok then
-		pcall(function() tool:Destroy() end)
-		return false, tostring(err)
-	end
-	return true, (equip_now and "Equipped " or "Added ") .. tool_name
-end
-
-local function clear_test_tools(custom_name)
-	local removed = 0
-	local target_name = sanitize_tool_name(custom_name)
-	for _, container in ipairs({ LocalPlayer:FindFirstChildOfClass("Backpack"), LocalPlayer.Character }) do
-		if container then
-			for _, item in ipairs(container:GetChildren()) do
-				if item:IsA("Tool") and (item.Name == target_name or STATE.spawned_tool_names[item.Name]) then
-					removed += 1
-					pcall(function() item:Destroy() end)
-				end
-			end
-		end
-	end
-	return removed
 end
 
 local parent_ui = (gethui and gethui()) or LocalPlayer:WaitForChild("PlayerGui")
@@ -483,892 +569,461 @@ local old = parent_ui:FindFirstChild("ZenleGui")
 if old then old:Destroy() end
 
 local gui = Instance.new("ScreenGui")
-gui.Name = "ZenleGui"
-gui.ResetOnSpawn = false
-gui.IgnoreGuiInset = true
-gui.DisplayOrder = 999999
-gui.Parent = parent_ui
+gui.Name = "ZenleGui"; gui.ResetOnSpawn = false; gui.IgnoreGuiInset = true; gui.DisplayOrder = 999999; gui.Parent = parent_ui
 
-local esp_layer = Instance.new("Frame")
-esp_layer.Size = UDim2.fromScale(1, 1)
-esp_layer.BackgroundTransparency = 1
-esp_layer.ZIndex = 1
-esp_layer.Parent = gui
+local screen_edge_shadow = Instance.new("Frame"); screen_edge_shadow.Size = UDim2.fromScale(1, 1); screen_edge_shadow.BackgroundTransparency = 1; screen_edge_shadow.ZIndex = 90; screen_edge_shadow.Visible = false; screen_edge_shadow.Parent = gui
+local edge_stroke = Instance.new("UIStroke"); edge_stroke.Thickness = 48; edge_stroke.Color = Color3.fromRGB(0, 0, 0); edge_stroke.Transparency = 1; edge_stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border; edge_stroke.Parent = screen_edge_shadow
+local edge_grad = Instance.new("UIGradient"); edge_grad.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.15), NumberSequenceKeypoint.new(0.65, 0.55), NumberSequenceKeypoint.new(1, 1) }); edge_grad.Parent = edge_stroke
 
--- Кастомный прицел
-local crosshair_root = Instance.new("Frame")
-crosshair_root.Name = "ZenleCrosshair"
-crosshair_root.AnchorPoint = Vector2.new(0.5, 0.5)
-crosshair_root.Position = UDim2.fromOffset(vw * 0.5, vh * 0.5)
-crosshair_root.Size = UDim2.fromOffset(CFG.xh_size, CFG.xh_size)
-crosshair_root.BackgroundTransparency = 1
-crosshair_root.ZIndex = 20
-crosshair_root.Visible = false
-crosshair_root.Parent = gui
+local splash_logo = Instance.new("Frame"); splash_logo.AnchorPoint = Vector2.new(0.5, 0.5); splash_logo.Position = UDim2.fromScale(0.5, 0.5); splash_logo.Size = UDim2.fromOffset(220, 88); splash_logo.BackgroundColor3 = Color3.fromRGB(6, 6, 8); splash_logo.BackgroundTransparency = 1; splash_logo.ZIndex = 95; splash_logo.Visible = false; splash_logo.Parent = gui; Instance.new("UICorner", splash_logo).CornerRadius = UDim.new(0, 20)
+local splash_stroke = Instance.new("UIStroke"); splash_stroke.Thickness = 2; splash_stroke.Color = Color3.fromRGB(255, 208, 96); splash_stroke.Transparency = 1; splash_stroke.Parent = splash_logo
+local splash_txt = Instance.new("TextLabel"); splash_txt.Size = UDim2.fromScale(1, 1); splash_txt.BackgroundTransparency = 1; splash_txt.Text = "ZENLE"; splash_txt.TextColor3 = Color3.fromRGB(250, 247, 240); splash_txt.TextTransparency = 1; splash_txt.Font = UI_FONT; splash_txt.TextSize = 34; splash_txt.ZIndex = 96; splash_txt.Parent = splash_logo
 
-local crosshair_img = Instance.new("ImageLabel")
-crosshair_img.Size = UDim2.fromScale(1, 1)
-crosshair_img.BackgroundTransparency = 1
-crosshair_img.Visible = false
-crosshair_img.ZIndex = 21
-crosshair_img.Parent = crosshair_root
+local lang_modal = Instance.new("Frame"); lang_modal.AnchorPoint = Vector2.new(0.5, 0.5); lang_modal.Position = UDim2.fromScale(0.5, 0.52); lang_modal.Size = UDim2.fromOffset(320, 184); lang_modal.BackgroundColor3 = Color3.fromRGB(8, 8, 11); lang_modal.BackgroundTransparency = 1; lang_modal.BorderSizePixel = 0; lang_modal.ZIndex = 88; lang_modal.Visible = false; lang_modal.Parent = gui; Instance.new("UICorner", lang_modal).CornerRadius = UDim.new(0, 16)
+local lang_stroke = Instance.new("UIStroke"); lang_stroke.Thickness = 1.6; lang_stroke.Color = Color3.fromRGB(218, 168, 62); lang_stroke.Transparency = 1; lang_stroke.Parent = lang_modal
+local lang_title = Instance.new("TextLabel"); lang_title.Size = UDim2.new(1, -24, 0, 30); lang_title.Position = UDim2.fromOffset(12, 14); lang_title.BackgroundTransparency = 1; lang_title.TextColor3 = Color3.fromRGB(250, 247, 240); lang_title.TextTransparency = 1; lang_title.Font = UI_FONT; lang_title.TextSize = 16; lang_title.ZIndex = 89; lang_title.Parent = lang_modal
+local lang_sub = Instance.new("TextLabel"); lang_sub.Size = UDim2.new(1, -24, 0, 34); lang_sub.Position = UDim2.fromOffset(12, 46); lang_sub.BackgroundTransparency = 1; lang_sub.TextColor3 = Color3.fromRGB(164, 158, 144); lang_sub.TextTransparency = 1; lang_sub.TextWrapped = true; lang_sub.Font = UI_FONT; lang_sub.TextSize = 12; lang_sub.ZIndex = 89; lang_sub.Parent = lang_modal
+local btn_ru = Instance.new("TextButton"); btn_ru.Size = UDim2.new(0.46, -8, 0, 46); btn_ru.Position = UDim2.fromOffset(12, 114); btn_ru.BackgroundColor3 = Color3.fromRGB(218, 168, 62); btn_ru.Text = "РУССКИЙ (RU)"; btn_ru.TextColor3 = Color3.fromRGB(10, 10, 13); btn_ru.Font = UI_FONT; btn_ru.TextSize = 13; btn_ru.ZIndex = 89; btn_ru.Parent = lang_modal; Instance.new("UICorner", btn_ru).CornerRadius = UDim.new(0, 10)
+local btn_en = Instance.new("TextButton"); btn_en.Size = UDim2.new(0.46, -8, 0, 46); btn_en.Position = UDim2.new(0.54, -4, 0, 114); btn_en.BackgroundColor3 = Color3.fromRGB(22, 22, 28); btn_en.Text = "ENGLISH (EN)"; btn_en.TextColor3 = Color3.fromRGB(250, 247, 240); btn_en.Font = UI_FONT; btn_en.TextSize = 13; btn_en.ZIndex = 89; btn_en.Parent = lang_modal; Instance.new("UICorner", btn_en).CornerRadius = UDim.new(0, 10)
+
+local esp_layer = Instance.new("Frame"); esp_layer.Size = UDim2.fromScale(1, 1); esp_layer.BackgroundTransparency = 1; esp_layer.ZIndex = 1; esp_layer.Parent = gui
+
+local crosshair_root = Instance.new("Frame"); crosshair_root.AnchorPoint = Vector2.new(0.5, 0.5); crosshair_root.Position = UDim2.fromOffset(vw * 0.5, vh * 0.5); crosshair_root.Size = UDim2.fromOffset(CFG.xh_size, CFG.xh_size); crosshair_root.BackgroundTransparency = 1; crosshair_root.ZIndex = 20; crosshair_root.Visible = false; crosshair_root.Parent = gui
+local crosshair_img = Instance.new("ImageLabel"); crosshair_img.Size = UDim2.fromScale(1, 1); crosshair_img.BackgroundTransparency = 1; crosshair_img.Visible = false; crosshair_img.ZIndex = 21; crosshair_img.Parent = crosshair_root
 
 local xh_parts = {}
 local function clear_xh_parts()
-	for _, p in ipairs(xh_parts) do
-		pcall(function() p:Destroy() end)
-	end
+	for _, p in ipairs(xh_parts) do pcall(function() p:Destroy() end) end
 	table.clear(xh_parts)
 end
 
 local function build_crosshair(style_name, color)
-	clear_xh_parts()
-	crosshair_img.Visible = false
-	if style_name == "Off" then
-		crosshair_root.Visible = false
-		return
-	end
+	clear_xh_parts(); crosshair_img.Visible = false
+	if style_name == "Off" then crosshair_root.Visible = false; return end
 	crosshair_root.Visible = true
-
-	local asset_id = CROSSHAIR_ASSETS[style_name]
-	if asset_id and asset_id ~= "" then
-		crosshair_img.Image = asset_id
-		crosshair_img.ImageColor3 = color
-		crosshair_img.Visible = true
-		return
+	if CROSSHAIR_ASSETS[style_name] and CROSSHAIR_ASSETS[style_name] ~= "" then
+		crosshair_img.Image = CROSSHAIR_ASSETS[style_name]; crosshair_img.ImageColor3 = color; crosshair_img.Visible = true; return
 	end
-
 	if style_name == "Flare" then
-		local angles = { -55, 22, 95, 168, 240 }
-		for i, deg in ipairs(angles) do
-			local ray = Instance.new("Frame")
-			ray.AnchorPoint = Vector2.new(0.5, 0.5)
-			local rad = math.rad(deg)
-			local dist = (i == 5) and 0.22 or 0.30
-			ray.Position = UDim2.fromScale(0.5 + math.cos(rad) * dist, 0.5 + math.sin(rad) * dist)
-			ray.Size = UDim2.new(0, (i == 5) and 3 or 5, 0.36, 0)
-			ray.Rotation = deg + 90
-			ray.BackgroundColor3 = color
-			ray.BackgroundTransparency = (i == 5) and 0.45 or 0.15
-			ray.BorderSizePixel = 0
-			ray.ZIndex = 21
-			ray.Parent = crosshair_root
-			Instance.new("UICorner", ray).CornerRadius = UDim.new(1, 0)
-			table.insert(xh_parts, ray)
+		for i, deg in ipairs({ -60, 20, 100, 180, 260 }) do
+			local ray = Instance.new("Frame"); ray.AnchorPoint = Vector2.new(0.5, 0.5); local rad = math.rad(deg); local dist = (i == 5) and 0.16 or 0.24
+			ray.Position = UDim2.fromScale(0.5 + math.cos(rad) * dist, 0.5 + math.sin(rad) * dist); ray.Size = UDim2.new(0, (i == 5) and 2 or 3, 0.28, 0); ray.Rotation = deg + 90
+			ray.BackgroundColor3 = color; ray.BackgroundTransparency = (i == 5) and 0.4 or 0.1; ray.BorderSizePixel = 0; ray.ZIndex = 21; ray.Parent = crosshair_root
+			Instance.new("UICorner", ray).CornerRadius = UDim.new(1, 0); table.insert(xh_parts, ray)
 		end
 	elseif style_name == "Halo" then
-		local ring = Instance.new("Frame")
-		ring.AnchorPoint = Vector2.new(0.5, 0.5)
-		ring.Position = UDim2.fromScale(0.5, 0.5)
-		ring.Size = UDim2.fromScale(0.76, 0.76)
-		ring.BackgroundTransparency = 1
-		ring.ZIndex = 21
-		ring.Parent = crosshair_root
-		Instance.new("UICorner", ring).CornerRadius = UDim.new(1, 0)
-		local st = Instance.new("UIStroke")
-		st.Thickness = 3.2
-		st.Color = color
-		st.Transparency = 0.08
-		st.Parent = ring
-		table.insert(xh_parts, ring)
+		local ring = Instance.new("Frame"); ring.AnchorPoint = Vector2.new(0.5, 0.5); ring.Position = UDim2.fromScale(0.5, 0.5); ring.Size = UDim2.fromScale(0.62, 0.62); ring.BackgroundTransparency = 1; ring.ZIndex = 21; ring.Parent = crosshair_root
+		Instance.new("UICorner", ring).CornerRadius = UDim.new(1, 0); local st = Instance.new("UIStroke"); st.Thickness = 2.2; st.Color = color; st.Transparency = 0.08; st.Parent = ring; table.insert(xh_parts, ring)
 	elseif style_name == "Fracture" then
-		local shard_angles = { 0, 58, 126, 185, 248, 308 }
-		for _, deg in ipairs(shard_angles) do
-			local shard = Instance.new("Frame")
-			shard.AnchorPoint = Vector2.new(0.5, 0.5)
-			local rad = math.rad(deg)
-			shard.Position = UDim2.fromScale(0.5 + math.cos(rad) * 0.27, 0.5 + math.sin(rad) * 0.27)
-			shard.Size = UDim2.new(0, 2.5, 0.52, 0)
-			shard.Rotation = deg + 90
-			shard.BackgroundColor3 = color
-			shard.BackgroundTransparency = 0.12
-			shard.BorderSizePixel = 0
-			shard.ZIndex = 21
-			shard.Parent = crosshair_root
-			table.insert(xh_parts, shard)
+		for _, deg in ipairs({ 0, 60, 120, 180, 240, 300 }) do
+			local shard = Instance.new("Frame"); shard.AnchorPoint = Vector2.new(0.5, 0.5); local rad = math.rad(deg)
+			shard.Position = UDim2.fromScale(0.5 + math.cos(rad) * 0.24, 0.5 + math.sin(rad) * 0.24); shard.Size = UDim2.new(0, 2, 0.34, 0); shard.Rotation = deg + 90
+			shard.BackgroundColor3 = color; shard.BackgroundTransparency = 0.12; shard.BorderSizePixel = 0; shard.ZIndex = 21; shard.Parent = crosshair_root; table.insert(xh_parts, shard)
 		end
-		local inner = Instance.new("Frame")
-		inner.AnchorPoint = Vector2.new(0.5, 0.5)
-		inner.Position = UDim2.fromScale(0.5, 0.5)
-		inner.Size = UDim2.fromScale(0.34, 0.34)
-		inner.BackgroundTransparency = 1
-		inner.ZIndex = 21
-		inner.Parent = crosshair_root
-		Instance.new("UICorner", inner).CornerRadius = UDim.new(1, 0)
-		local st = Instance.new("UIStroke")
-		st.Thickness = 2
-		st.Color = color
-		st.Transparency = 0.25
-		st.Parent = inner
-		table.insert(xh_parts, inner)
 	elseif style_name == "Vortex" then
-		for i = 0, 4 do
-			local arm = Instance.new("Frame")
-			arm.AnchorPoint = Vector2.new(0.5, 0.5)
-			local deg = i * 72
-			local rad = math.rad(deg)
-			arm.Position = UDim2.fromScale(0.5 + math.cos(rad) * 0.24, 0.5 + math.sin(rad) * 0.24)
-			arm.Size = UDim2.new(0, 4, 0.48, 0)
-			arm.Rotation = deg + 55
-			arm.BackgroundColor3 = color
-			arm.BackgroundTransparency = 0.18
-			arm.BorderSizePixel = 0
-			arm.ZIndex = 21
-			arm.Parent = crosshair_root
-			Instance.new("UICorner", arm).CornerRadius = UDim.new(1, 0)
-			table.insert(xh_parts, arm)
+		for i = 0, 3 do
+			local arm = Instance.new("Frame"); arm.AnchorPoint = Vector2.new(0.5, 0.5); local deg = i * 90; local rad = math.rad(deg)
+			arm.Position = UDim2.fromScale(0.5 + math.cos(rad) * 0.20, 0.5 + math.sin(rad) * 0.20); arm.Size = UDim2.new(0, 2.5, 0.32, 0); arm.Rotation = deg + 45
+			arm.BackgroundColor3 = color; arm.BackgroundTransparency = 0.18; arm.BorderSizePixel = 0; arm.ZIndex = 21; arm.Parent = crosshair_root
+			Instance.new("UICorner", arm).CornerRadius = UDim.new(1, 0); table.insert(xh_parts, arm)
 		end
 	elseif style_name == "Glow" then
-		local outer = Instance.new("Frame")
-		outer.AnchorPoint = Vector2.new(0.5, 0.5)
-		outer.Position = UDim2.fromScale(0.5, 0.5)
-		outer.Size = UDim2.fromScale(0.68, 0.68)
-		outer.BackgroundColor3 = color
-		outer.BackgroundTransparency = 0.72
-		outer.BorderSizePixel = 0
-		outer.ZIndex = 21
-		outer.Parent = crosshair_root
-		Instance.new("UICorner", outer).CornerRadius = UDim.new(1, 0)
-		table.insert(xh_parts, outer)
-
-		local core = Instance.new("Frame")
-		core.AnchorPoint = Vector2.new(0.5, 0.5)
-		core.Position = UDim2.fromScale(0.5, 0.5)
-		core.Size = UDim2.fromOffset(7, 7)
-		core.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-		core.BorderSizePixel = 0
-		core.ZIndex = 22
-		core.Parent = crosshair_root
-		Instance.new("UICorner", core).CornerRadius = UDim.new(1, 0)
-		table.insert(xh_parts, core)
+		local outer = Instance.new("Frame"); outer.AnchorPoint = Vector2.new(0.5, 0.5); outer.Position = UDim2.fromScale(0.5, 0.5); outer.Size = UDim2.fromScale(0.52, 0.52); outer.BackgroundColor3 = color; outer.BackgroundTransparency = 0.72; outer.BorderSizePixel = 0; outer.ZIndex = 21; outer.Parent = crosshair_root
+		Instance.new("UICorner", outer).CornerRadius = UDim.new(1, 0); table.insert(xh_parts, outer)
+		local core = Instance.new("Frame"); core.AnchorPoint = Vector2.new(0.5, 0.5); core.Position = UDim2.fromScale(0.5, 0.5); core.Size = UDim2.fromOffset(5, 5); core.BackgroundColor3 = Color3.fromRGB(255, 255, 255); core.BorderSizePixel = 0; core.ZIndex = 22; core.Parent = crosshair_root
+		Instance.new("UICorner", core).CornerRadius = UDim.new(1, 0); table.insert(xh_parts, core)
 	end
 end
 
-local fov_circle = Instance.new("Frame")
-fov_circle.AnchorPoint = Vector2.new(0.5, 0.5)
-fov_circle.Position = UDim2.fromOffset(vw * 0.5, vh * 0.5)
-fov_circle.Size = UDim2.fromOffset(CFG.ab_fov_radius * 2, CFG.ab_fov_radius * 2)
-fov_circle.BackgroundTransparency = 1
-fov_circle.ZIndex = 15
-fov_circle.Visible = CFG.ab_fov_visible
-fov_circle.Parent = gui
-Instance.new("UICorner", fov_circle).CornerRadius = UDim.new(1, 0)
+local fov_circle = Instance.new("Frame"); fov_circle.AnchorPoint = Vector2.new(0.5, 0.5); fov_circle.Position = UDim2.fromOffset(vw * 0.5, vh * 0.5); fov_circle.Size = UDim2.fromOffset(CFG.ab_fov_radius * 2, CFG.ab_fov_radius * 2); fov_circle.BackgroundTransparency = 1; fov_circle.ZIndex = 15; fov_circle.Visible = CFG.ab_fov_visible; fov_circle.Parent = gui; Instance.new("UICorner", fov_circle).CornerRadius = UDim.new(1, 0)
+local fov_stroke = Instance.new("UIStroke"); fov_stroke.Thickness = 2; fov_stroke.Color = Color3.fromRGB(255, 204, 92); fov_stroke.Transparency = 0.12; fov_stroke.Parent = fov_circle
 
-local fov_stroke = Instance.new("UIStroke")
-fov_stroke.Thickness = 2
-fov_stroke.Color = Color3.fromRGB(255, 204, 92)
-fov_stroke.Transparency = 0.12
-fov_stroke.Parent = fov_circle
-
-local marker = Instance.new("Frame")
-marker.Size = UDim2.fromOffset(34, 34)
-marker.AnchorPoint = Vector2.new(0.5, 0.5)
-marker.Position = UDim2.fromOffset(CFG.tb_fire_x, CFG.tb_fire_y)
-marker.BackgroundColor3 = Color3.fromRGB(255, 208, 96)
-marker.BackgroundTransparency = 0.45
-marker.BorderSizePixel = 0
-marker.ZIndex = 10
-marker.Parent = gui
-Instance.new("UICorner", marker).CornerRadius = UDim.new(1, 0)
-local marker_stroke = Instance.new("UIStroke")
-marker_stroke.Thickness = 2
-marker_stroke.Color = Color3.fromRGB(218, 168, 62)
-marker_stroke.Parent = marker
-local marker_txt = Instance.new("TextLabel")
-marker_txt.Size = UDim2.fromOffset(110, 18)
-marker_txt.Position = UDim2.fromOffset(-38, -24)
-marker_txt.BackgroundTransparency = 1
-marker_txt.Text = "FIRE"
-marker_txt.TextColor3 = Color3.fromRGB(255, 208, 96)
-marker_txt.Font = UI_FONT
-marker_txt.TextSize = 11
-marker_txt.ZIndex = 11
-marker_txt.Parent = marker
+local marker = Instance.new("Frame"); marker.Size = UDim2.fromOffset(34, 34); marker.AnchorPoint = Vector2.new(0.5, 0.5); marker.Position = UDim2.fromOffset(CFG.tb_fire_x, CFG.tb_fire_y); marker.BackgroundColor3 = Color3.fromRGB(255, 208, 96); marker.BackgroundTransparency = 0.45; marker.BorderSizePixel = 0; marker.ZIndex = 10; marker.Parent = gui; Instance.new("UICorner", marker).CornerRadius = UDim.new(1, 0)
+local marker_stroke = Instance.new("UIStroke"); marker_stroke.Thickness = 2; marker_stroke.Color = Color3.fromRGB(218, 168, 62); marker_stroke.Parent = marker
+local marker_txt = Instance.new("TextLabel"); marker_txt.Size = UDim2.fromOffset(110, 18); marker_txt.Position = UDim2.fromOffset(-38, -24); marker_txt.BackgroundTransparency = 1; marker_txt.Text = "FIRE"; marker_txt.TextColor3 = Color3.fromRGB(255, 208, 96); marker_txt.Font = UI_FONT; marker_txt.TextSize = 11; marker_txt.ZIndex = 11; marker_txt.Parent = marker
 
 local neon_bars = {}
 local function attach_side_neon(parent, corner_radius, thickness, zindex)
-	local left_bar = Instance.new("Frame")
-	left_bar.Size = UDim2.new(0, thickness, 0.78, 0)
-	left_bar.Position = UDim2.new(0, 0, 0.11, 0)
-	left_bar.BorderSizePixel = 0
-	left_bar.ZIndex = zindex
-	left_bar.Parent = parent
-	Instance.new("UICorner", left_bar).CornerRadius = UDim.new(0, corner_radius)
-
-	local right_bar = Instance.new("Frame")
-	right_bar.Size = UDim2.new(0, thickness, 0.78, 0)
-	right_bar.Position = UDim2.new(1, -thickness, 0.11, 0)
-	right_bar.BorderSizePixel = 0
-	right_bar.ZIndex = zindex
-	right_bar.Parent = parent
-	Instance.new("UICorner", right_bar).CornerRadius = UDim.new(0, corner_radius)
-
-	table.insert(neon_bars, left_bar)
-	table.insert(neon_bars, right_bar)
+	local l = Instance.new("Frame"); l.Size = UDim2.new(0, thickness, 0.78, 0); l.Position = UDim2.new(0, 0, 0.11, 0); l.BorderSizePixel = 0; l.ZIndex = zindex; l.Parent = parent; Instance.new("UICorner", l).CornerRadius = UDim.new(0, corner_radius)
+	local r = Instance.new("Frame"); r.Size = UDim2.new(0, thickness, 0.78, 0); r.Position = UDim2.new(1, -thickness, 0.11, 0); r.BorderSizePixel = 0; r.ZIndex = zindex; r.Parent = parent; Instance.new("UICorner", r).CornerRadius = UDim.new(0, corner_radius)
+	table.insert(neon_bars, l); table.insert(neon_bars, r)
 end
 
-local island = Instance.new("TextButton")
-island.Name = "ZenleIsland"
-island.AnchorPoint = Vector2.new(0.5, 0)
-island.Position = UDim2.new(0.5, 0, 0, 10)
-island.Size = UDim2.fromOffset(336, 40)
-island.BackgroundColor3 = Color3.fromRGB(2, 2, 3)
-island.BackgroundTransparency = 0.02
-island.BorderSizePixel = 0
-island.Text = ""
-island.AutoButtonColor = false
-island.ZIndex = 40
-island.Parent = gui
-Instance.new("UICorner", island).CornerRadius = UDim.new(1, 0)
-attach_side_neon(island, 4, 3, 42)
+local ISLAND_Y = 10
+local island = Instance.new("TextButton"); island.Name = "ZenleIsland"; island.AnchorPoint = Vector2.new(0.5, 0); island.Position = UDim2.new(0.5, 0, 0, ISLAND_Y); island.Size = UDim2.fromOffset(336, 40); island.BackgroundColor3 = Color3.fromRGB(2, 2, 3); island.BackgroundTransparency = 0.02; island.BorderSizePixel = 0; island.Text = ""; island.AutoButtonColor = false; island.Active = false; island.ZIndex = 40; island.Parent = gui; Instance.new("UICorner", island).CornerRadius = UDim.new(1, 0); attach_side_neon(island, 4, 3, 42)
+local island_stroke = Instance.new("UIStroke"); island_stroke.Thickness = 1.6; island_stroke.Color = Color3.fromRGB(218, 168, 62); island_stroke.Transparency = 0.15; island_stroke.Parent = island
 
-local island_stroke = Instance.new("UIStroke")
-island_stroke.Thickness = 1.6
-island_stroke.Color = Color3.fromRGB(218, 168, 62)
-island_stroke.Transparency = 0.15
-island_stroke.Parent = island
-
-local my_avatar_img = Instance.new("ImageLabel")
-my_avatar_img.Size = UDim2.fromOffset(28, 28)
-my_avatar_img.Position = UDim2.new(0, 8, 0.5, -14)
-my_avatar_img.BackgroundColor3 = Color3.fromRGB(15, 15, 19)
-my_avatar_img.BorderSizePixel = 0
-my_avatar_img.ZIndex = 41
-my_avatar_img.Parent = island
-Instance.new("UICorner", my_avatar_img).CornerRadius = UDim.new(1, 0)
-
+local my_avatar_img = Instance.new("ImageLabel"); my_avatar_img.Size = UDim2.fromOffset(28, 28); my_avatar_img.Position = UDim2.new(0, 8, 0.5, -14); my_avatar_img.BackgroundColor3 = Color3.fromRGB(15, 15, 19); my_avatar_img.BorderSizePixel = 0; my_avatar_img.ZIndex = 41; my_avatar_img.Parent = island; Instance.new("UICorner", my_avatar_img).CornerRadius = UDim.new(1, 0)
 task.spawn(function()
-	local ok, url = pcall(function()
-		return Players:GetUserThumbnailAsync(LocalPlayer.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size48x48)
-	end)
-	if ok and url then
-		STATE.my_avatar = url
-		my_avatar_img.Image = url
-	end
+	local ok, url = pcall(function() return Players:GetUserThumbnailAsync(LocalPlayer.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size48x48) end)
+	if ok and url then STATE.my_avatar = url; my_avatar_img.Image = url end
 end)
 
-local island_dot = Instance.new("Frame")
-island_dot.Size = UDim2.fromOffset(8, 8)
-island_dot.Position = UDim2.new(0, 42, 0.5, -4)
-island_dot.BackgroundColor3 = Color3.fromRGB(255, 208, 96)
-island_dot.BorderSizePixel = 0
-island_dot.ZIndex = 41
-island_dot.Parent = island
-Instance.new("UICorner", island_dot).CornerRadius = UDim.new(1, 0)
+local island_dot = Instance.new("Frame"); island_dot.Size = UDim2.fromOffset(8, 8); island_dot.Position = UDim2.new(0, 42, 0.5, -4); island_dot.BackgroundColor3 = Color3.fromRGB(255, 208, 96); island_dot.BorderSizePixel = 0; island_dot.ZIndex = 41; island_dot.Parent = island; Instance.new("UICorner", island_dot).CornerRadius = UDim.new(1, 0)
+local island_lbl = Instance.new("TextLabel"); island_lbl.Size = UDim2.new(1, -58, 1, 0); island_lbl.Position = UDim2.fromOffset(54, 0); island_lbl.BackgroundTransparency = 1; island_lbl.Text = "ZENLE • TB/AB • 0E • 60 FPS"; island_lbl.TextColor3 = Color3.fromRGB(250, 247, 240); island_lbl.TextXAlignment = Enum.TextXAlignment.Left; island_lbl.Font = UI_FONT; island_lbl.TextSize = 11; island_lbl.ZIndex = 41; island_lbl.Parent = island
 
-local island_lbl = Instance.new("TextLabel")
-island_lbl.Size = UDim2.new(1, -58, 1, 0)
-island_lbl.Position = UDim2.fromOffset(54, 0)
-island_lbl.BackgroundTransparency = 1
-island_lbl.Text = "ZENLE • TB/AB • 0E • 60 FPS"
-island_lbl.TextColor3 = Color3.fromRGB(250, 247, 240)
-island_lbl.TextXAlignment = Enum.TextXAlignment.Left
-island_lbl.Font = UI_FONT
-island_lbl.TextSize = 11
-island_lbl.ZIndex = 41
-island_lbl.Parent = island
-
-local MENU_SIZE = UDim2.fromOffset(442, 416)
+local MENU_W, MENU_H = 446, 446
+local MENU_SIZE = UDim2.fromOffset(MENU_W, MENU_H)
 local MENU_OPEN_POS = UDim2.new(0.5, 0, 0, 58)
-local MENU_VORTEX_POS = UDim2.new(0.5, 0, 0, 24)
+local ISLAND_CENTER_POS = UDim2.new(0.5, 0, 0, ISLAND_Y + 20)
 
-local win = Instance.new("Frame")
-win.Name = "ZenleMenu"
-win.AnchorPoint = Vector2.new(0.5, 0)
-win.Size = MENU_SIZE
-win.Position = MENU_OPEN_POS
-win.BackgroundColor3 = Color3.fromRGB(6, 6, 8)
-win.BackgroundTransparency = 0
-win.BorderSizePixel = 0
-win.ClipsDescendants = true
-win.Active = true
-win.Draggable = true
-win.Visible = false
-win.ZIndex = 30
-win.Parent = gui
-Instance.new("UICorner", win).CornerRadius = UDim.new(0, 16)
-attach_side_neon(win, 6, 4, 35)
+local win = Instance.new("Frame"); win.Name = "ZenleMenu"; win.AnchorPoint = Vector2.new(0.5, 0); win.Size = MENU_SIZE; win.Position = MENU_OPEN_POS; win.BackgroundColor3 = Color3.fromRGB(6, 6, 8); win.BorderSizePixel = 0; win.ClipsDescendants = true; win.Active = false; win.Draggable = false; win.Visible = false; win.ZIndex = 30; win.Parent = gui; Instance.new("UICorner", win).CornerRadius = UDim.new(0, 16); attach_side_neon(win, 6, 4, 35)
+local win_stroke = Instance.new("UIStroke"); win_stroke.Thickness = 1.4; win_stroke.Color = Color3.fromRGB(52, 46, 34); win_stroke.Parent = win
 
-local win_scale = Instance.new("UIScale")
-win_scale.Scale = 0.03
-win_scale.Parent = win
+local hdr = Instance.new("Frame"); hdr.Size = UDim2.new(1, -14, 0, 42); hdr.Position = UDim2.fromOffset(7, 6); hdr.BackgroundColor3 = Color3.fromRGB(11, 11, 14); hdr.BorderSizePixel = 0; hdr.ZIndex = 31; hdr.Parent = win; Instance.new("UICorner", hdr).CornerRadius = UDim.new(0, 12)
+local hdr_stroke = Instance.new("UIStroke"); hdr_stroke.Thickness = 1; hdr_stroke.Transparency = 0.55; hdr_stroke.Parent = hdr
+local title = Instance.new("TextLabel"); title.Size = UDim2.new(1, -108, 1, 0); title.Position = UDim2.fromOffset(12, 0); title.BackgroundTransparency = 1; title.Text = L("title"); title.TextColor3 = Color3.fromRGB(250, 247, 240); title.TextXAlignment = Enum.TextXAlignment.Left; title.Font = UI_FONT; title.TextSize = 14; title.ZIndex = 32; title.Parent = hdr
+local min_btn = Instance.new("TextButton"); min_btn.Size = UDim2.fromOffset(30, 26); min_btn.Position = UDim2.new(1, -74, 0.5, -13); min_btn.BackgroundColor3 = Color3.fromRGB(18, 18, 22); min_btn.Text = "-"; min_btn.TextColor3 = Color3.fromRGB(250, 247, 240); min_btn.Font = UI_FONT; min_btn.TextSize = 16; min_btn.ZIndex = 32; min_btn.Parent = hdr; Instance.new("UICorner", min_btn).CornerRadius = UDim.new(0, 6)
+local close_x_btn = Instance.new("TextButton"); close_x_btn.Size = UDim2.fromOffset(30, 26); close_x_btn.Position = UDim2.new(1, -38, 0.5, -13); close_x_btn.BackgroundColor3 = Color3.fromRGB(142, 34, 48); close_x_btn.Text = "✕"; close_x_btn.TextColor3 = Color3.fromRGB(255, 255, 255); close_x_btn.Font = UI_FONT; close_x_btn.TextSize = 13; close_x_btn.ZIndex = 32; close_x_btn.Parent = hdr; Instance.new("UICorner", close_x_btn).CornerRadius = UDim.new(0, 6)
 
-local win_stroke = Instance.new("UIStroke")
-win_stroke.Thickness = 1.4
-win_stroke.Color = Color3.fromRGB(52, 46, 34)
-win_stroke.Parent = win
+local confirm_backdrop = Instance.new("Frame"); confirm_backdrop.Size = UDim2.fromScale(1, 1); confirm_backdrop.BackgroundColor3 = Color3.fromRGB(0, 0, 0); confirm_backdrop.BackgroundTransparency = 0.55; confirm_backdrop.BorderSizePixel = 0; confirm_backdrop.Visible = false; confirm_backdrop.ZIndex = 80; confirm_backdrop.Parent = gui
+local confirm_box = Instance.new("Frame"); confirm_box.AnchorPoint = Vector2.new(0.5, 0.5); confirm_box.Position = UDim2.fromScale(0.5, 0.5); confirm_box.Size = UDim2.fromOffset(330, 172); confirm_box.BackgroundColor3 = Color3.fromRGB(10, 10, 13); confirm_box.BorderSizePixel = 0; confirm_box.ZIndex = 81; confirm_box.Parent = confirm_backdrop; Instance.new("UICorner", confirm_box).CornerRadius = UDim.new(0, 14)
+local confirm_stroke = Instance.new("UIStroke"); confirm_stroke.Thickness = 1.6; confirm_stroke.Color = Color3.fromRGB(218, 168, 62); confirm_stroke.Parent = confirm_box
+local confirm_title = Instance.new("TextLabel"); confirm_title.Size = UDim2.new(1, -24, 0, 44); confirm_title.Position = UDim2.fromOffset(12, 14); confirm_title.BackgroundTransparency = 1; confirm_title.TextWrapped = true; confirm_title.TextColor3 = Color3.fromRGB(250, 247, 240); confirm_title.Font = UI_FONT; confirm_title.TextSize = 15; confirm_title.ZIndex = 82; confirm_title.Parent = confirm_box
+local confirm_sub = Instance.new("TextLabel"); confirm_sub.Size = UDim2.new(1, -24, 0, 36); confirm_sub.Position = UDim2.fromOffset(12, 60); confirm_sub.BackgroundTransparency = 1; confirm_sub.TextWrapped = true; confirm_sub.TextColor3 = Color3.fromRGB(164, 158, 144); confirm_sub.Font = UI_FONT; confirm_sub.TextSize = 12; confirm_sub.ZIndex = 82; confirm_sub.Parent = confirm_box
+local confirm_yes = Instance.new("TextButton"); confirm_yes.Size = UDim2.new(0.46, -8, 0, 40); confirm_yes.Position = UDim2.fromOffset(12, 116); confirm_yes.BackgroundColor3 = Color3.fromRGB(178, 38, 56); confirm_yes.TextColor3 = Color3.fromRGB(255, 255, 255); confirm_yes.Font = UI_FONT; confirm_yes.TextSize = 13; confirm_yes.ZIndex = 82; confirm_yes.Parent = confirm_box; Instance.new("UICorner", confirm_yes).CornerRadius = UDim.new(0, 9)
+local confirm_no = Instance.new("TextButton"); confirm_no.Size = UDim2.new(0.46, -8, 0, 40); confirm_no.Position = UDim2.new(0.54, -4, 0, 116); confirm_no.BackgroundColor3 = Color3.fromRGB(28, 30, 36); confirm_no.TextColor3 = Color3.fromRGB(250, 247, 240); confirm_no.Font = UI_FONT; confirm_no.TextSize = 13; confirm_no.ZIndex = 82; confirm_no.Parent = confirm_box; Instance.new("UICorner", confirm_no).CornerRadius = UDim.new(0, 9)
 
-local hdr = Instance.new("Frame")
-hdr.Size = UDim2.new(1, -14, 0, 42)
-hdr.Position = UDim2.fromOffset(7, 6)
-hdr.BackgroundColor3 = Color3.fromRGB(11, 11, 14)
-hdr.BorderSizePixel = 0
-hdr.ZIndex = 31
-hdr.Parent = win
-Instance.new("UICorner", hdr).CornerRadius = UDim.new(0, 12)
-local hdr_stroke = Instance.new("UIStroke")
-hdr_stroke.Thickness = 1
-hdr_stroke.Transparency = 0.55
-hdr_stroke.Parent = hdr
+local confirm_mode = "unload"
+local function refresh_confirm_texts()
+	if confirm_mode == "delete_cfg" then
+		confirm_title.Text = L("del_title"); confirm_sub.Text = string.format(L("del_sub_fmt"), STATE.selected_cfg or ""); confirm_yes.Text = L("del_yes")
+	else
+		confirm_title.Text = L("confirm_title"); confirm_sub.Text = L("confirm_sub"); confirm_yes.Text = L("confirm_yes")
+	end
+	confirm_no.Text = L("confirm_no")
+end
 
-local title = Instance.new("TextLabel")
-title.Size = UDim2.new(1, -90, 1, 0)
-title.Position = UDim2.fromOffset(12, 0)
-title.BackgroundTransparency = 1
-title.Text = "ZENLE // SUITE"
-title.TextColor3 = Color3.fromRGB(250, 247, 240)
-title.TextXAlignment = Enum.TextXAlignment.Left
-title.Font = UI_FONT
-title.TextSize = 14
-title.ZIndex = 32
-title.Parent = hdr
+local function set_confirm_open(open, mode)
+	if mode then confirm_mode = mode end
+	STATE.confirm_open = open; confirm_backdrop.Visible = open
+	if open then
+		refresh_confirm_texts(); confirm_box.Size = UDim2.fromOffset(250, 120)
+		TweenService:Create(confirm_box, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = UDim2.fromOffset(330, 172) }):Play()
+	end
+end
 
-local close_btn = Instance.new("TextButton")
-close_btn.Size = UDim2.fromOffset(36, 26)
-close_btn.Position = UDim2.new(1, -44, 0.5, -13)
-close_btn.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
-close_btn.Text = "-"
-close_btn.TextColor3 = Color3.fromRGB(250, 247, 240)
-close_btn.Font = UI_FONT
-close_btn.TextSize = 16
-close_btn.ZIndex = 32
-close_btn.Parent = hdr
-Instance.new("UICorner", close_btn).CornerRadius = UDim.new(0, 6)
+local tab_bar = Instance.new("Frame"); tab_bar.Size = UDim2.new(1, -24, 0, 34); tab_bar.Position = UDim2.fromOffset(12, 54); tab_bar.BackgroundTransparency = 1; tab_bar.ZIndex = 32; tab_bar.Parent = win
 
-local tab_bar = Instance.new("Frame")
-tab_bar.Size = UDim2.new(1, -24, 0, 32)
-tab_bar.Position = UDim2.fromOffset(12, 54)
-tab_bar.BackgroundTransparency = 1
-tab_bar.ZIndex = 32
-tab_bar.Parent = win
+local tab_morph_pill = Instance.new("Frame")
+tab_morph_pill.AnchorPoint = Vector2.new(0.5, 0.5)
+tab_morph_pill.Size = UDim2.new(0.24, 0, 1, 0)
+tab_morph_pill.Position = UDim2.new(0.125, 0, 0.5, 0)
+tab_morph_pill.BackgroundColor3 = Color3.fromRGB(218, 168, 62)
+tab_morph_pill.BorderSizePixel = 0
+tab_morph_pill.ZIndex = 33
+tab_morph_pill.Parent = tab_bar
+local tab_morph_corner = Instance.new("UICorner")
+tab_morph_corner.CornerRadius = UDim.new(0, 7)
+tab_morph_corner.Parent = tab_morph_pill
 
--- Катающийся кружок-индикатор переключения вкладок
-local tab_orb = Instance.new("Frame")
-tab_orb.Name = "TabOrb"
-tab_orb.AnchorPoint = Vector2.new(0.5, 0.5)
-tab_orb.Size = UDim2.fromOffset(12, 12)
-tab_orb.Position = UDim2.new(0.1, 0, 1, 2)
-tab_orb.BackgroundColor3 = Color3.fromRGB(255, 208, 96)
-tab_orb.BorderSizePixel = 0
-tab_orb.ZIndex = 36
-tab_orb.Parent = tab_bar
-Instance.new("UICorner", tab_orb).CornerRadius = UDim.new(1, 0)
-local tab_orb_stroke = Instance.new("UIStroke")
-tab_orb_stroke.Thickness = 2
-tab_orb_stroke.Color = Color3.fromRGB(255, 255, 255)
-tab_orb_stroke.Transparency = 0.25
-tab_orb_stroke.Parent = tab_orb
+local pages, tab_btns, tab_order = {}, {}, {}
+local TAB_DEFS = {
+	{ id = "Combat", key = "tab_combat" },
+	{ id = "Aimbot", key = "tab_aim" },
+	{ id = "Visuals", key = "tab_vis" },
+	{ id = "Configs", key = "tab_cfg" },
+}
+local page_panels, row_frames, alt_panels, dim_labels, all_text_labels, section_headers = {}, {}, {}, {}, {}, {}
 
-local tab_orb_pip = Instance.new("Frame")
-tab_orb_pip.AnchorPoint = Vector2.new(0.5, 0.5)
-tab_orb_pip.Position = UDim2.new(0.5, 3, 0.5, 0)
-tab_orb_pip.Size = UDim2.fromOffset(4, 4)
-tab_orb_pip.BackgroundColor3 = Color3.fromRGB(10, 10, 13)
-tab_orb_pip.BorderSizePixel = 0
-tab_orb_pip.Parent = tab_orb
-Instance.new("UICorner", tab_orb_pip).CornerRadius = UDim.new(1, 0)
+local function get_tab_center_x(idx, total)
+	return (idx - 0.5) / total
+end
 
-local pages = {}
-local tab_btns = {}
-local TAB_NAMES = { "Combat", "Aimbot", "Visuals", "Configs", "Test" }
-local page_panels = {}
-local row_frames = {}
-local alt_panels = {}
-local dim_labels = {}
-local all_text_labels = {}
-
-local function move_tab_orb(idx, instant)
-	local total = #TAB_NAMES
-	local center_x = ((idx - 0.5) / total)
-	local target_pos = UDim2.new(center_x, 0, 1, 2)
-	local dir = (idx >= STATE.active_tab_idx) and 1 or -1
+local function morph_and_roll_tab(idx, instant)
+	local total = #TAB_DEFS
+	local target_x = get_tab_center_x(idx, total)
+	local prev_idx = STATE.active_tab_idx
 	STATE.active_tab_idx = idx
+	STATE.tab_anim_token += 1
+	local token = STATE.tab_anim_token
 
-	if instant then
-		tab_orb.Position = target_pos
-		tab_orb.Rotation = 0
+	local t = THEMES[CFG.theme] or THEMES.Obsidian
+	tab_morph_pill.BackgroundColor3 = t.accent
+
+	if instant or prev_idx == idx then
+		tab_morph_corner.CornerRadius = UDim.new(0, 7)
+		tab_morph_pill.Size = UDim2.new(1 / total - 0.015, 0, 1, 0)
+		tab_morph_pill.Position = UDim2.new(target_x, 0, 0.5, 0)
+		tab_morph_pill.Rotation = 0
 		return
 	end
 
-	local spin_target = tab_orb.Rotation + (dir * 270)
-	TweenService:Create(tab_orb, TweenInfo.new(0.32, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
-		Position = target_pos,
-		Rotation = spin_target,
-	}):Play()
-	TweenService:Create(tab_orb, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-		Size = UDim2.fromOffset(15, 15),
-	}):Play()
-	task.delay(0.16, function()
-		if tab_orb and tab_orb.Parent then
-			TweenService:Create(tab_orb, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
-				Size = UDim2.fromOffset(12, 12),
-			}):Play()
-		end
+	local dir = (idx > prev_idx) and 1 or -1
+	local dist = math.abs(idx - prev_idx)
+	local roll_deg = dir * 240 * dist
+
+	local to_ball = TweenService:Create(tab_morph_pill, TweenInfo.new(0.13, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Size = UDim2.fromOffset(26, 26),
+		BackgroundColor3 = t.neon,
+	})
+	local to_round = TweenService:Create(tab_morph_corner, TweenInfo.new(0.13, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		CornerRadius = UDim.new(1, 0),
+	})
+	to_ball:Play(); to_round:Play()
+	to_ball.Completed:Connect(function()
+		if STATE.tab_anim_token ~= token then return end
+		local roll_tw = TweenService:Create(tab_morph_pill, TweenInfo.new(0.24, Enum.EasingStyle.Quint, Enum.EasingDirection.InOut), {
+			Position = UDim2.new(target_x, 0, 0.5, 0),
+			Rotation = tab_morph_pill.Rotation + roll_deg,
+		})
+		roll_tw:Play()
+		roll_tw.Completed:Connect(function()
+			if STATE.tab_anim_token ~= token then return end
+			tab_morph_pill.Rotation = 0
+			local expand_tw = TweenService:Create(tab_morph_pill, TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+				Size = UDim2.new(1 / total - 0.015, 0, 1, 0),
+				BackgroundColor3 = t.accent,
+			})
+			local expand_corner = TweenService:Create(tab_morph_corner, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				CornerRadius = UDim.new(0, 7),
+			})
+			expand_tw:Play(); expand_corner:Play()
+		end)
 	end)
 end
 
-local function animate_page_open(page)
-	page.Visible = true
-	local pad = page:FindFirstChildOfClass("UIPadding")
-	if pad then
-		pad.PaddingTop = UDim.new(0, 14)
-		TweenService:Create(pad, TweenInfo.new(0.2, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
-			PaddingTop = UDim.new(0, 6),
-		}):Play()
-	end
-end
-
-local function make_page(name, idx, total)
+local function make_page(def, idx, total)
+	local name = def.id
 	local btn = Instance.new("TextButton")
 	btn.Size = UDim2.new(1 / total - 0.015, 0, 1, 0)
-	btn.Position = UDim2.new((idx - 1) * (1 / total), 0, 0, 0)
-	btn.Text = name
+	btn.Position = UDim2.new((idx - 1) * (1 / total) + 0.0075, 0, 0, 0)
+	btn.BackgroundTransparency = 1
+	btn.Text = L(def.key)
 	btn.TextColor3 = Color3.fromRGB(230, 238, 250)
-	btn.Font = UI_FONT
-	btn.TextSize = 11
-	btn.ZIndex = 33
-	btn.Parent = tab_bar
-	Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 7)
+	btn.Font = UI_FONT; btn.TextSize = 11; btn.ZIndex = 35; btn.Parent = tab_bar
+	table.insert(STATE.lang_callbacks, function() btn.Text = L(def.key) end)
 
-	local page = Instance.new("ScrollingFrame")
-	page.Size = UDim2.new(1, -24, 1, -100)
-	page.Position = UDim2.fromOffset(12, 92)
-	page.BackgroundColor3 = Color3.fromRGB(10, 10, 13)
-	page.BackgroundTransparency = 0
-	page.BorderSizePixel = 0
-	page.ScrollBarThickness = 4
-	page.CanvasSize = UDim2.new(0, 0, 0, 0)
-	page.Visible = (idx == 1)
-	page.ZIndex = 32
-	page.Parent = win
-	Instance.new("UICorner", page).CornerRadius = UDim.new(0, 9)
-	local p_stroke = Instance.new("UIStroke")
-	p_stroke.Thickness = 1
-	p_stroke.Transparency = 0.65
-	p_stroke.Parent = page
+	local page = Instance.new("ScrollingFrame"); page.Size = UDim2.new(1, -24, 1, -104); page.Position = UDim2.fromOffset(12, 96); page.BackgroundColor3 = Color3.fromRGB(10, 10, 13); page.BorderSizePixel = 0; page.ScrollBarThickness = 4; page.CanvasSize = UDim2.new(0, 0, 0, 0); page.Visible = (idx == 1); page.ZIndex = 32; page.Parent = win; Instance.new("UICorner", page).CornerRadius = UDim.new(0, 9)
+	local p_stroke = Instance.new("UIStroke"); p_stroke.Thickness = 1; p_stroke.Transparency = 0.65; p_stroke.Parent = page
 	table.insert(page_panels, page)
 
-	local pad = Instance.new("UIPadding")
-	pad.PaddingTop = UDim.new(0, 6)
-	pad.PaddingBottom = UDim.new(0, 10)
-	pad.PaddingLeft = UDim.new(0, 6)
-	pad.PaddingRight = UDim.new(0, 6)
-	pad.Parent = page
+	local pad = Instance.new("UIPadding"); pad.PaddingTop = UDim.new(0, 6); pad.PaddingBottom = UDim.new(0, 10); pad.PaddingLeft = UDim.new(0, 6); pad.PaddingRight = UDim.new(0, 6); pad.Parent = page
+	local layout = Instance.new("UIListLayout"); layout.SortOrder = Enum.SortOrder.LayoutOrder; layout.Padding = UDim.new(0, 5); layout.Parent = page
+	layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function() page.CanvasSize = UDim2.new(0, 0, 0, layout.AbsoluteContentSize.Y + 20) end)
 
-	local layout = Instance.new("UIListLayout")
-	layout.SortOrder = Enum.SortOrder.LayoutOrder
-	layout.Padding = UDim.new(0, 6)
-	layout.Parent = page
-	layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-		page.CanvasSize = UDim2.new(0, 0, 0, layout.AbsoluteContentSize.Y + 20)
-	end)
-
-	pages[name] = page
-	tab_btns[name] = btn
-
+	pages[name], tab_btns[name], tab_order[idx] = page, btn, name
 	btn.MouseButton1Click:Connect(function()
-		move_tab_orb(idx, false)
-		for k, p in pairs(pages) do
-			if k == name then
-				animate_page_open(p)
-			else
-				p.Visible = false
-			end
-		end
+		morph_and_roll_tab(idx, false)
+		for k, p in pairs(pages) do p.Visible = (k == name) end
 		apply_theme_ui()
 	end)
 	return page
 end
 
-for i, name in ipairs(TAB_NAMES) do
-	make_page(name, i, #TAB_NAMES)
+for i, def in ipairs(TAB_DEFS) do make_page(def, i, #TAB_DEFS) end
+morph_and_roll_tab(1, true)
+
+local combat_page, aim_page, visuals_page, cfg_page = pages["Combat"], pages["Aimbot"], pages["Visuals"], pages["Configs"]
+local order_counter = 0
+local function next_order() order_counter += 1; return order_counter end
+
+local function add_section(parent, key)
+	local hdr_lbl = Instance.new("TextLabel"); hdr_lbl.LayoutOrder = next_order(); hdr_lbl.Size = UDim2.new(1, 0, 0, 20); hdr_lbl.BackgroundTransparency = 1; hdr_lbl.Text = string.upper(L(key)); hdr_lbl.TextXAlignment = Enum.TextXAlignment.Left; hdr_lbl.Font = UI_FONT; hdr_lbl.TextSize = 10; hdr_lbl.ZIndex = 34; hdr_lbl.Parent = parent
+	table.insert(section_headers, hdr_lbl)
+	table.insert(STATE.lang_callbacks, function() hdr_lbl.Text = string.upper(L(key)) end)
 end
-move_tab_orb(1, true)
 
-local combat_page = pages["Combat"]
-local aim_page = pages["Aimbot"]
-local visuals_page = pages["Visuals"]
-local cfg_page = pages["Configs"]
-local test_page = pages["Test"]
+local xh_menu = Instance.new("Frame"); xh_menu.AnchorPoint = Vector2.new(0.5, 0.5); xh_menu.Position = UDim2.new(0.5, 0, 0.5, 0); xh_menu.Size = UDim2.fromOffset(220, 292); xh_menu.BackgroundColor3 = Color3.fromRGB(6, 6, 8); xh_menu.BorderSizePixel = 0; xh_menu.Visible = false; xh_menu.ZIndex = 70; xh_menu.Parent = gui; Instance.new("UICorner", xh_menu).CornerRadius = UDim.new(0, 14)
+local xh_menu_stroke = Instance.new("UIStroke"); xh_menu_stroke.Thickness = 1.6; xh_menu_stroke.Parent = xh_menu
+local xh_menu_title = Instance.new("TextLabel"); xh_menu_title.Size = UDim2.new(1, -16, 0, 34); xh_menu_title.Position = UDim2.fromOffset(8, 6); xh_menu_title.BackgroundTransparency = 1; xh_menu_title.Text = L("select_xh"); xh_menu_title.Font = UI_FONT; xh_menu_title.TextSize = 13; xh_menu_title.ZIndex = 71; xh_menu_title.Parent = xh_menu
+local xh_style_btns = {}
+for i, s_name in ipairs(CROSSHAIR_STYLES) do
+	local b = Instance.new("TextButton"); b.Size = UDim2.new(1, -20, 0, 34); b.Position = UDim2.fromOffset(10, 44 + (i - 1) * 40); b.Text = s_name; b.Font = UI_FONT; b.TextSize = 12; b.ZIndex = 71; b.Parent = xh_menu; Instance.new("UICorner", b).CornerRadius = UDim.new(0, 8); xh_style_btns[i] = b
+end
 
--- Анимация закрытия: затягивает в крошечную «дырочку» под островом
-local function set_menu_open(open)
-	STATE.menu_open = open
-	STATE.close_anim_token += 1
-	local token = STATE.close_anim_token
-
-	local target_island = open and UDim2.fromOffset(362, 42) or UDim2.fromOffset(336, 40)
-	TweenService:Create(island, TweenInfo.new(0.24, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
-		Size = target_island,
-	}):Play()
-
+local function set_xh_menu_open(open)
+	STATE.xh_picker_open = open
 	if open then
-		win.Visible = true
-		win.Position = MENU_VORTEX_POS
-		win.Size = UDim2.fromOffset(10, 10)
-		win.Rotation = -18
-		win_scale.Scale = 0.05
-
-		TweenService:Create(win, TweenInfo.new(0.32, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
-			Position = MENU_OPEN_POS,
-			Size = MENU_SIZE,
-			Rotation = 0,
-		}):Play()
-		TweenService:Create(win_scale, TweenInfo.new(0.32, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-			Scale = 1,
-		}):Play()
+		xh_menu.Visible = true; xh_menu.Size = UDim2.fromOffset(140, 120)
+		TweenService:Create(xh_menu, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = UDim2.fromOffset(220, 292) }):Play()
 	else
-		local tw_pos = TweenService:Create(win, TweenInfo.new(0.28, Enum.EasingStyle.Quint, Enum.EasingDirection.In), {
-			Position = MENU_VORTEX_POS,
-			Size = UDim2.fromOffset(6, 6),
-			Rotation = 24,
-		})
-		local tw_scale = TweenService:Create(win_scale, TweenInfo.new(0.28, Enum.EasingStyle.Quint, Enum.EasingDirection.In), {
-			Scale = 0.02,
-		})
-		tw_pos:Play()
-		tw_scale:Play()
-		tw_pos.Completed:Connect(function()
-			if not STATE.menu_open and STATE.close_anim_token == token then
-				win.Visible = false
-				win.Rotation = 0
-				win.Size = MENU_SIZE
-				win.Position = MENU_OPEN_POS
-			end
+		local tw = TweenService:Create(xh_menu, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Size = UDim2.fromOffset(140, 120) })
+		tw:Play(); tw.Completed:Connect(function() if not STATE.xh_picker_open then xh_menu.Visible = false end end)
+	end
+end
+
+local function set_menu_open(open)
+	if STATE.unloaded then return end
+	STATE.menu_open = open
+	if not open then set_xh_menu_open(false); set_confirm_open(false) end
+	STATE.close_anim_token += 1; local token = STATE.close_anim_token
+	TweenService:Create(island, TweenInfo.new(0.24, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Size = open and UDim2.fromOffset(362, 42) or UDim2.fromOffset(336, 40) }):Play()
+	if open then
+		win.Visible = true; win.AnchorPoint = Vector2.new(0.5, 0); win.Position = ISLAND_CENTER_POS; win.Size = UDim2.fromOffset(120, 6); win.BackgroundTransparency = 0.2
+		TweenService:Create(win, TweenInfo.new(0.30, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Position = MENU_OPEN_POS, Size = MENU_SIZE, BackgroundTransparency = 0 }):Play()
+	else
+		win.AnchorPoint = Vector2.new(0.5, 0)
+		local strip_tw = TweenService:Create(win, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Size = UDim2.fromOffset(MENU_W, 8), Position = UDim2.new(0.5, 0, 0, MENU_OPEN_POS.Y.Offset + MENU_H - 8) })
+		strip_tw:Play()
+		strip_tw.Completed:Connect(function()
+			if STATE.menu_open or STATE.close_anim_token ~= token then return end
+			local pull_tw = TweenService:Create(win, TweenInfo.new(0.16, Enum.EasingStyle.Quint, Enum.EasingDirection.In), { Size = UDim2.fromOffset(16, 4), Position = ISLAND_CENTER_POS, BackgroundTransparency = 0.65 })
+			pull_tw:Play()
+			pull_tw.Completed:Connect(function()
+				if not STATE.menu_open and STATE.close_anim_token == token then win.Visible = false; win.Size = MENU_SIZE; win.Position = MENU_OPEN_POS; win.BackgroundTransparency = 0 end
+			end)
 		end)
 	end
 end
 
-island.MouseButton1Click:Connect(function()
-	set_menu_open(not STATE.menu_open)
-end)
-close_btn.MouseButton1Click:Connect(function()
-	set_menu_open(false)
-end)
+island.MouseButton1Click:Connect(function() if not STATE.lang_open then set_menu_open(not STATE.menu_open) end end)
+min_btn.MouseButton1Click:Connect(function() set_menu_open(false) end)
+close_x_btn.MouseButton1Click:Connect(function() set_confirm_open(true, "unload") end)
+confirm_no.MouseButton1Click:Connect(function() set_confirm_open(false) end)
 
-local order_counter = 0
-local function next_order()
-	order_counter += 1
-	return order_counter
-end
-
-local accent_btns = {}
-local slider_fills = {}
-local slider_knobs = {}
-local slider_tracks = {}
-
-local function add_toggle(parent, label, key, on_toggle)
-	local row = Instance.new("Frame")
-	row.LayoutOrder = next_order()
-	row.Size = UDim2.new(1, 0, 0, 36)
-	row.BackgroundColor3 = Color3.fromRGB(15, 15, 19)
-	row.ZIndex = 33
-	row.Parent = parent
-	Instance.new("UICorner", row).CornerRadius = UDim.new(0, 7)
-	table.insert(row_frames, row)
-
-	local lbl = Instance.new("TextLabel")
-	lbl.Size = UDim2.new(0.72, -10, 1, 0)
-	lbl.Position = UDim2.fromOffset(10, 0)
-	lbl.BackgroundTransparency = 1
-	lbl.Text = label
-	lbl.TextColor3 = Color3.fromRGB(250, 247, 240)
-	lbl.TextXAlignment = Enum.TextXAlignment.Left
-	lbl.Font = UI_FONT
-	lbl.TextSize = 12
-	lbl.ZIndex = 34
-	lbl.Parent = row
-	table.insert(all_text_labels, lbl)
-
-	local track = Instance.new("TextButton")
-	track.Size = UDim2.fromOffset(48, 24)
-	track.Position = UDim2.new(1, -58, 0.5, -12)
-	track.Text = ""
-	track.AutoButtonColor = false
-	track.ZIndex = 34
-	track.Parent = row
-	Instance.new("UICorner", track).CornerRadius = UDim.new(1, 0)
-
-	local thumb = Instance.new("Frame")
-	thumb.Size = UDim2.fromOffset(18, 18)
-	thumb.Position = UDim2.fromOffset(3, 3)
-	thumb.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-	thumb.BorderSizePixel = 0
-	thumb.ZIndex = 35
-	thumb.Parent = track
-	Instance.new("UICorner", thumb).CornerRadius = UDim.new(1, 0)
-
-	local function sync(instant)
-		local on = CFG[key]
-		local t = THEMES[CFG.theme] or THEMES.Obsidian
-		local track_col = on and t.accent or t.panel_alt
-		local thumb_pos = on and UDim2.fromOffset(27, 3) or UDim2.fromOffset(3, 3)
-		if instant then
-			track.BackgroundColor3 = track_col
-			thumb.Position = thumb_pos
-		else
-			TweenService:Create(track, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-				BackgroundColor3 = track_col,
-			}):Play()
-			TweenService:Create(thumb, TweenInfo.new(0.18, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
-				Position = thumb_pos,
-			}):Play()
-		end
+local cfg_status
+confirm_yes.MouseButton1Click:Connect(function()
+	if confirm_mode == "delete_cfg" then
+		local _, msg = delete_named_cfg(STATE.selected_cfg)
+		set_confirm_open(false)
+		if cfg_status then cfg_status.Text = msg end
+		if STATE.refresh_cfg_dd then STATE.refresh_cfg_dd() end
+	else
+		if STATE.unloaded then return end
+		STATE.unloaded = true; set_confirm_open(false); set_menu_open(false)
+		task.delay(0.36, function() pcall(function() gui:Destroy() end) end)
 	end
-	table.insert(STATE.sync_callbacks, function() sync(false) end)
-	sync(true)
+end)
 
-	track.MouseButton1Click:Connect(function()
-		CFG[key] = not CFG[key]
-		STATE.active_cfg = "Custom"
-		play_toggle_bubbles(CFG[key])
-		sync(false)
-		if on_toggle then on_toggle(CFG[key]) end
-	end)
-	return row
+local function play_intro_sequence()
+	STATE.lang_open = true; screen_edge_shadow.Visible = true; splash_logo.Visible = true; splash_logo.Position = UDim2.fromScale(0.5, 0.5)
+	TweenService:Create(edge_stroke, TweenInfo.new(0.55), { Transparency = 0.25 }):Play()
+	TweenService:Create(splash_logo, TweenInfo.new(0.55), { BackgroundTransparency = 0.06 }):Play()
+	TweenService:Create(splash_stroke, TweenInfo.new(0.55), { Transparency = 0.1 }):Play()
+	TweenService:Create(splash_txt, TweenInfo.new(0.55), { TextTransparency = 0 }):Play()
+	task.wait(0.95); play_swoosh()
+	local swipe_tw = TweenService:Create(splash_logo, TweenInfo.new(0.36, Enum.EasingStyle.Quint, Enum.EasingDirection.In), { Position = UDim2.new(0.5, 0, 0, -90), BackgroundTransparency = 1 })
+	TweenService:Create(splash_txt, TweenInfo.new(0.28), { TextTransparency = 1 }):Play(); TweenService:Create(splash_stroke, TweenInfo.new(0.28), { Transparency = 1 }):Play()
+	swipe_tw:Play(); swipe_tw.Completed:Wait(); splash_logo.Visible = false
+	lang_modal.Visible = true; lang_modal.Position = UDim2.fromScale(0.5, 0.56)
+	TweenService:Create(lang_modal, TweenInfo.new(0.30, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 0.03 }):Play()
+	TweenService:Create(lang_stroke, TweenInfo.new(0.30), { Transparency = 0.1 }):Play(); TweenService:Create(lang_title, TweenInfo.new(0.30), { TextTransparency = 0 }):Play(); TweenService:Create(lang_sub, TweenInfo.new(0.30), { TextTransparency = 0 }):Play()
 end
 
-local function add_slider(parent, label, key, step, min_v, max_v, on_change)
-	local row = Instance.new("Frame")
-	row.LayoutOrder = next_order()
-	row.Size = UDim2.new(1, 0, 0, 44)
-	row.BackgroundColor3 = Color3.fromRGB(15, 15, 19)
-	row.ZIndex = 33
-	row.Parent = parent
-	Instance.new("UICorner", row).CornerRadius = UDim.new(0, 7)
-	table.insert(row_frames, row)
+local function select_language_and_open(lang_code)
+	CFG.lang = lang_code; save_boot_state(); play_toggle_bubbles(true); refresh_all_ui()
+	local tw = TweenService:Create(lang_modal, TweenInfo.new(0.22), { Position = UDim2.fromScale(0.5, 0.44), BackgroundTransparency = 1 })
+	TweenService:Create(edge_stroke, TweenInfo.new(0.35), { Transparency = 1 }):Play()
+	tw:Play(); tw.Completed:Connect(function() lang_modal.Visible = false; screen_edge_shadow.Visible = false; STATE.lang_open = false; set_menu_open(true) end)
+end
 
-	local lbl = Instance.new("TextLabel")
-	lbl.Size = UDim2.new(1, -20, 0, 18)
-	lbl.Position = UDim2.fromOffset(10, 3)
-	lbl.BackgroundTransparency = 1
-	lbl.TextColor3 = Color3.fromRGB(250, 247, 240)
-	lbl.TextXAlignment = Enum.TextXAlignment.Left
-	lbl.Font = UI_FONT
-	lbl.TextSize = 11
-	lbl.ZIndex = 34
-	lbl.Parent = row
-	table.insert(all_text_labels, lbl)
+btn_ru.MouseButton1Click:Connect(function() select_language_and_open("ru") end)
+btn_en.MouseButton1Click:Connect(function() select_language_and_open("en") end)
 
-	local track = Instance.new("TextButton")
-	track.Size = UDim2.new(1, -20, 0, 10)
-	track.Position = UDim2.fromOffset(10, 26)
-	track.Text = ""
-	track.AutoButtonColor = false
-	track.ZIndex = 34
-	track.Parent = row
-	Instance.new("UICorner", track).CornerRadius = UDim.new(1, 0)
-	table.insert(slider_tracks, track)
+local accent_btns, slider_fills, slider_knobs, slider_tracks = {}, {}, {}, {}
 
-	local fill = Instance.new("Frame")
-	fill.Size = UDim2.fromScale(0, 1)
-	fill.BorderSizePixel = 0
-	fill.ZIndex = 35
-	fill.Parent = track
-	Instance.new("UICorner", fill).CornerRadius = UDim.new(1, 0)
-	table.insert(slider_fills, fill)
+local function add_toggle(parent, label_key, key, on_toggle)
+	local row = Instance.new("Frame"); row.LayoutOrder = next_order(); row.Size = UDim2.new(1, 0, 0, 35); row.BackgroundColor3 = Color3.fromRGB(15, 15, 19); row.ZIndex = 33; row.Parent = parent; Instance.new("UICorner", row).CornerRadius = UDim.new(0, 7); table.insert(row_frames, row)
+	local lbl = Instance.new("TextLabel"); lbl.Size = UDim2.new(0.72, -10, 1, 0); lbl.Position = UDim2.fromOffset(10, 0); lbl.BackgroundTransparency = 1; lbl.Text = L(label_key); lbl.TextColor3 = Color3.fromRGB(250, 247, 240); lbl.TextXAlignment = Enum.TextXAlignment.Left; lbl.Font = UI_FONT; lbl.TextSize = 12; lbl.ZIndex = 34; lbl.Parent = row; table.insert(all_text_labels, lbl)
+	table.insert(STATE.lang_callbacks, function() lbl.Text = L(label_key) end)
+	local track = Instance.new("TextButton"); track.Size = UDim2.fromOffset(48, 24); track.Position = UDim2.new(1, -58, 0.5, -12); track.Text = ""; track.AutoButtonColor = false; track.ZIndex = 34; track.Parent = row; Instance.new("UICorner", track).CornerRadius = UDim.new(1, 0)
+	local thumb = Instance.new("Frame"); thumb.Size = UDim2.fromOffset(18, 18); thumb.Position = UDim2.fromOffset(3, 3); thumb.BackgroundColor3 = Color3.fromRGB(255, 255, 255); thumb.BorderSizePixel = 0; thumb.ZIndex = 35; thumb.Parent = track; Instance.new("UICorner", thumb).CornerRadius = UDim.new(1, 0)
+	local function sync(instant)
+		local on = CFG[key]; local t = THEMES[CFG.theme] or THEMES.Obsidian
+		local track_col, thumb_pos = on and t.accent or t.panel_alt, on and UDim2.fromOffset(27, 3) or UDim2.fromOffset(3, 3)
+		if instant then track.BackgroundColor3 = track_col; thumb.Position = thumb_pos
+		else TweenService:Create(track, TweenInfo.new(0.18), { BackgroundColor3 = track_col }):Play(); TweenService:Create(thumb, TweenInfo.new(0.18, Enum.EasingStyle.Quint), { Position = thumb_pos }):Play() end
+	end
+	table.insert(STATE.sync_callbacks, function() sync(false) end); sync(true)
+	track.MouseButton1Click:Connect(function() CFG[key] = not CFG[key]; STATE.active_cfg = "Custom"; play_toggle_bubbles(CFG[key]); sync(false); if on_toggle then on_toggle(CFG[key]) end end)
+end
 
-	local knob = Instance.new("Frame")
-	knob.AnchorPoint = Vector2.new(0.5, 0.5)
-	knob.Size = UDim2.fromOffset(16, 16)
-	knob.Position = UDim2.new(0, 0, 0.5, 0)
-	knob.BorderSizePixel = 0
-	knob.ZIndex = 36
-	knob.Parent = track
-	Instance.new("UICorner", knob).CornerRadius = UDim.new(1, 0)
-	table.insert(slider_knobs, knob)
-
+local function add_slider(parent, label_key, key, step, min_v, max_v, on_change)
+	local row = Instance.new("Frame"); row.LayoutOrder = next_order(); row.Size = UDim2.new(1, 0, 0, 43); row.BackgroundColor3 = Color3.fromRGB(15, 15, 19); row.ZIndex = 33; row.Parent = parent; Instance.new("UICorner", row).CornerRadius = UDim.new(0, 7); table.insert(row_frames, row)
+	local lbl = Instance.new("TextLabel"); lbl.Size = UDim2.new(1, -20, 0, 18); lbl.Position = UDim2.fromOffset(10, 3); lbl.BackgroundTransparency = 1; lbl.TextColor3 = Color3.fromRGB(250, 247, 240); lbl.TextXAlignment = Enum.TextXAlignment.Left; lbl.Font = UI_FONT; lbl.TextSize = 11; lbl.ZIndex = 34; lbl.Parent = row; table.insert(all_text_labels, lbl)
+	local track = Instance.new("TextButton"); track.Size = UDim2.new(1, -20, 0, 10); track.Position = UDim2.fromOffset(10, 26); track.Text = ""; track.AutoButtonColor = false; track.ZIndex = 34; track.Parent = row; Instance.new("UICorner", track).CornerRadius = UDim.new(1, 0); table.insert(slider_tracks, track)
+	local fill = Instance.new("Frame"); fill.Size = UDim2.fromScale(0, 1); fill.BorderSizePixel = 0; fill.ZIndex = 35; fill.Parent = track; Instance.new("UICorner", fill).CornerRadius = UDim.new(1, 0); table.insert(slider_fills, fill)
+	local knob = Instance.new("Frame"); knob.AnchorPoint = Vector2.new(0.5, 0.5); knob.Size = UDim2.fromOffset(16, 16); knob.Position = UDim2.new(0, 0, 0.5, 0); knob.BorderSizePixel = 0; knob.ZIndex = 36; knob.Parent = track; Instance.new("UICorner", knob).CornerRadius = UDim.new(1, 0); table.insert(slider_knobs, knob)
+	local dyn_max = max_v
 	local function sync()
-		local span = math.max(1e-6, max_v - min_v)
-		local ratio = math.clamp((CFG[key] - min_v) / span, 0, 1)
-		fill.Size = UDim2.fromScale(ratio, 1)
-		knob.Position = UDim2.new(ratio, 0, 0.5, 0)
-		lbl.Text = (step < 1) and string.format("%s: %.2f", label, CFG[key]) or string.format("%s: %d", label, CFG[key])
+		local ratio = math.clamp((CFG[key] - min_v) / math.max(1e-6, dyn_max - min_v), 0, 1)
+		fill.Size = UDim2.fromScale(ratio, 1); knob.Position = UDim2.new(ratio, 0, 0.5, 0)
+		local caption = L(label_key)
+		lbl.Text = (step < 1) and string.format("%s: %.2f", caption, CFG[key]) or string.format("%s: %d", caption, CFG[key])
 		if on_change then on_change() end
 	end
-	table.insert(STATE.sync_callbacks, sync)
-	sync()
-
+	table.insert(STATE.sync_callbacks, sync); table.insert(STATE.lang_callbacks, sync); sync()
 	local dragging = false
 	local function set_from_x(screen_x)
-		local abs_pos = track.AbsolutePosition.X
-		local abs_w = math.max(1, track.AbsoluteSize.X)
-		local ratio = math.clamp((screen_x - abs_pos) / abs_w, 0, 1)
-		local raw = min_v + ratio * (max_v - min_v)
-		local snapped = math.floor(raw / step + 0.5) * step
+		local ratio = math.clamp((screen_x - track.AbsolutePosition.X) / math.max(1, track.AbsoluteSize.X), 0, 1)
+		local snapped = math.floor((min_v + ratio * (dyn_max - min_v)) / step + 0.5) * step
 		if step >= 1 then snapped = math.floor(snapped + 0.5) end
-		snapped = math.clamp(snapped, min_v, max_v)
-		local changed = (snapped ~= CFG[key])
-		CFG[key] = snapped
-		STATE.active_cfg = "Custom"
-		sync()
-		if changed then
-			play_slider_scrub(ratio)
-		end
+		snapped = math.clamp(snapped, min_v, dyn_max)
+		local changed = (snapped ~= CFG[key]); CFG[key] = snapped; STATE.active_cfg = "Custom"; sync()
+		if changed then play_slider_scrub(ratio) end
 	end
-
-	track.InputBegan:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
-			dragging = true
-			set_from_x(input.Position.X)
-		end
-	end)
-	UserInputService.InputChanged:Connect(function(input)
-		if not dragging then return end
-		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseMovement then
-			set_from_x(input.Position.X)
-		end
-	end)
-	UserInputService.InputEnded:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
-			dragging = false
-		end
-	end)
-	return sync
+	track.InputBegan:Connect(function(input) if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then dragging = true; set_from_x(input.Position.X) end end)
+	UserInputService.InputChanged:Connect(function(input) if dragging and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType.MouseMovement) then set_from_x(input.Position.X) end end)
+	UserInputService.InputEnded:Connect(function(input) if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType.MouseButton1 then dragging = false end end)
+	return sync, function(new_max) dyn_max = math.max(min_v + 1, new_max); sync() end
 end
 
-local function add_hitbox_selector(parent, label, key)
-	local row = Instance.new("Frame")
-	row.LayoutOrder = next_order()
-	row.Size = UDim2.new(1, 0, 0, 36)
-	row.BackgroundColor3 = Color3.fromRGB(15, 15, 19)
-	row.ZIndex = 33
-	row.Parent = parent
-	Instance.new("UICorner", row).CornerRadius = UDim.new(0, 7)
-	table.insert(row_frames, row)
-
-	local lbl = Instance.new("TextLabel")
-	lbl.Size = UDim2.new(0.4, -8, 1, 0)
-	lbl.Position = UDim2.fromOffset(10, 0)
-	lbl.BackgroundTransparency = 1
-	lbl.Text = label
-	lbl.TextColor3 = Color3.fromRGB(250, 247, 240)
-	lbl.TextXAlignment = Enum.TextXAlignment.Left
-	lbl.Font = UI_FONT
-	lbl.TextSize = 12
-	lbl.ZIndex = 34
-	lbl.Parent = row
-	table.insert(all_text_labels, lbl)
-
+local function add_hitbox_selector(parent, label_key, key)
+	local row = Instance.new("Frame"); row.LayoutOrder = next_order(); row.Size = UDim2.new(1, 0, 0, 35); row.BackgroundColor3 = Color3.fromRGB(15, 15, 19); row.ZIndex = 33; row.Parent = parent; Instance.new("UICorner", row).CornerRadius = UDim.new(0, 7); table.insert(row_frames, row)
+	local lbl = Instance.new("TextLabel"); lbl.Size = UDim2.new(0.4, -8, 1, 0); lbl.Position = UDim2.fromOffset(10, 0); lbl.BackgroundTransparency = 1; lbl.Text = L(label_key); lbl.TextColor3 = Color3.fromRGB(250, 247, 240); lbl.TextXAlignment = Enum.TextXAlignment.Left; lbl.Font = UI_FONT; lbl.TextSize = 12; lbl.ZIndex = 34; lbl.Parent = row; table.insert(all_text_labels, lbl)
+	table.insert(STATE.lang_callbacks, function() lbl.Text = L(label_key) end)
 	local btns = {}
 	for i, m_name in ipairs(HITBOX_MODES) do
-		local b = Instance.new("TextButton")
-		b.Size = UDim2.new(0.175, 0, 0, 24)
-		b.Position = UDim2.new(0.42 + (i - 1) * 0.19, 0, 0.5, -12)
-		b.Text = m_name
-		b.Font = UI_FONT
-		b.TextSize = 11
-		b.ZIndex = 34
-		b.Parent = row
-		Instance.new("UICorner", b).CornerRadius = UDim.new(0, 6)
-		btns[i] = b
+		local b = Instance.new("TextButton"); b.Size = UDim2.new(0.175, 0, 0, 24); b.Position = UDim2.new(0.42 + (i - 1) * 0.19, 0, 0.5, -12); b.Text = m_name; b.Font = UI_FONT; b.TextSize = 11; b.ZIndex = 34; b.Parent = row; Instance.new("UICorner", b).CornerRadius = UDim.new(0, 6); btns[i] = b
 	end
-
 	local function sync()
 		local t = THEMES[CFG.theme] or THEMES.Obsidian
 		for i, b in ipairs(btns) do
 			local active = (CFG[key] == i)
-			TweenService:Create(b, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-				BackgroundColor3 = active and t.accent or t.panel_alt,
-			}):Play()
+			TweenService:Create(b, TweenInfo.new(0.16), { BackgroundColor3 = active and t.accent or t.panel_alt }):Play()
 			b.TextColor3 = active and Color3.fromRGB(255, 255, 255) or t.text_dim
 		end
 	end
-	table.insert(STATE.sync_callbacks, sync)
-	sync()
-
-	for i, b in ipairs(btns) do
-		b.MouseButton1Click:Connect(function()
-			CFG[key] = i
-			STATE.active_cfg = "Custom"
-			play_toggle_bubbles(true)
-			sync()
-		end)
-	end
+	table.insert(STATE.sync_callbacks, sync); sync()
+	for i, b in ipairs(btns) do b.MouseButton1Click:Connect(function() CFG[key] = i; STATE.active_cfg = "Custom"; play_toggle_bubbles(true); sync() end) end
 end
 
 local function release_fire()
-	if not VIM then
-		STATE.holding_touch, STATE.holding_mouse, STATE.active_touch_id = false, false, nil
-		return
-	end
-	if STATE.holding_touch and STATE.active_touch_id then
-		pcall(function()
-			VIM:SendTouchEvent(STATE.active_touch_id, Enum.UserInputState.End.Value, STATE.hold_x or CFG.tb_fire_x, STATE.hold_y or CFG.tb_fire_y)
-		end)
-	end
 	if STATE.holding_mouse then
-		pcall(function()
-			VIM:SendMouseButtonEvent(STATE.hold_x or CFG.tb_fire_x, STATE.hold_y or CFG.tb_fire_y, 0, false, game, 1)
-		end)
+		if typeof(mouse1release) == "function" then pcall(mouse1release)
+		elseif VIM then pcall(function() VIM:SendMouseButtonEvent(STATE.hold_x or 0, STATE.hold_y or 0, 0, false, game, 1) end) end
 	end
-	STATE.holding_touch, STATE.holding_mouse, STATE.active_touch_id = false, false, nil
-	STATE.hold_x, STATE.hold_y = nil, nil
-	marker_txt.Text = "FIRE"
+	if VIM and STATE.holding_touch and STATE.active_touch_id then pcall(function() VIM:SendTouchEvent(STATE.active_touch_id, Enum.UserInputState.End.Value, STATE.hold_x or CFG.tb_fire_x, STATE.hold_y or CFG.tb_fire_y) end) end
+	STATE.holding_touch, STATE.holding_mouse, STATE.active_touch_id, STATE.hold_x, STATE.hold_y = false, false, nil, nil, nil
+	marker_txt.Text = is_pc_control_mode() and "LMB" or "FIRE"
 end
 
 local function begin_fire(x, y)
-	if not VIM or STATE.holding_touch or STATE.holding_mouse then return end
-	STATE.touch_id_counter += 1
-	local tid = STATE.touch_id_counter
-	STATE.hold_x, STATE.hold_y = x, y
-	local ok_touch = pcall(function()
-		VIM:SendTouchEvent(tid, Enum.UserInputState.Begin.Value, x, y)
-	end)
-	if ok_touch then
-		STATE.active_touch_id = tid
-		STATE.holding_touch = true
-		STATE.last_input_mode = "Touch"
-		marker_txt.Text = "HOLDING"
+	if STATE.holding_touch or STATE.holding_mouse then return end
+	if is_pc_control_mode() then
+		local ml = UserInputService:GetMouseLocation(); STATE.hold_x, STATE.hold_y = ml.X, ml.Y
+		local ok = (typeof(mouse1press) == "function") and pcall(mouse1press) or (VIM and pcall(function() VIM:SendMouseButtonEvent(ml.X, ml.Y, 0, true, game, 1) end))
+		if ok then STATE.holding_mouse = true; marker_txt.Text = "LMB HOLD" end
 		return
 	end
-	STATE.last_input_mode = "MouseFallback"
-	if pcall(function() VIM:SendMouseButtonEvent(x, y, 0, true, game, 1) end) then
-		STATE.holding_mouse = true
-		marker_txt.Text = "HOLDING"
-	end
+	if not VIM then return end
+	STATE.touch_id_counter += 1; local tid = STATE.touch_id_counter; STATE.hold_x, STATE.hold_y = x, y
+	if pcall(function() VIM:SendTouchEvent(tid, Enum.UserInputState.Begin.Value, x, y) end) then STATE.active_touch_id, STATE.holding_touch = tid, true; marker_txt.Text = "HOLDING" end
 end
 
 local function tap_fire(x, y, hold_ms)
 	begin_fire(x, y)
-	task.delay(math.max(0.015, (hold_ms or 35) / 1000), function()
-		if not CFG.tb_hold_mode then release_fire() end
-	end)
+	task.delay(math.max(0.015, (hold_ms or 35) / 1000), function() if not CFG.tb_hold_mode then release_fire() end end)
 end
 
 local function get_team_info(plr)
-	local is_team = false
-	local team_name = "ENEMY"
-	local team_color = Color3.fromRGB(255, 85, 85)
-
+	local is_team, team_name, team_color = false, "ENEMY", Color3.fromRGB(255, 85, 85)
 	if plr.Team ~= nil then
-		team_name = plr.Team.Name
-		team_color = plr.Team.TeamColor and plr.Team.TeamColor.Color or Color3.fromRGB(255, 165, 65)
-		if LocalPlayer.Team ~= nil and plr.Team == LocalPlayer.Team then
-			is_team = true
-			team_color = Color3.fromRGB(80, 215, 255)
-		end
+		team_name = plr.Team.Name; team_color = plr.Team.TeamColor and plr.Team.TeamColor.Color or Color3.fromRGB(255, 165, 65)
+		if LocalPlayer.Team ~= nil and plr.Team == LocalPlayer.Team then is_team = true; team_color = Color3.fromRGB(80, 215, 255) end
 	else
 		for _, attr in ipairs({ "Team", "Squad", "Side", "Faction" }) do
 			local mv, tv = LocalPlayer:GetAttribute(attr), plr:GetAttribute(attr)
-			if mv ~= nil and tv ~= nil then
-				team_name = tostring(tv)
-				if mv == tv then
-					is_team = true
-					team_color = Color3.fromRGB(80, 215, 255)
-				end
-				break
-			end
+			if mv ~= nil and tv ~= nil then team_name = tostring(tv); if mv == tv then is_team = true; team_color = Color3.fromRGB(80, 215, 255) end; break end
 		end
 	end
-
 	return is_team, team_name, team_color
 end
 
 local function is_ally(plr)
 	if not plr or plr == LocalPlayer then return true end
-	local is_team = select(1, get_team_info(plr))
-	if is_team then return true end
+	if select(1, get_team_info(plr)) then return true end
 	for _, attr in ipairs({ "Ally", "Allied", "Alliance", "Friendly", "Squad", "Party" }) do
 		local mv, tv = LocalPlayer:GetAttribute(attr), plr:GetAttribute(attr)
 		if mv ~= nil and tv ~= nil and mv == tv then return true end
@@ -1377,597 +1032,272 @@ local function is_ally(plr)
 	return false
 end
 
--- Combat
-add_hitbox_selector(combat_page, "Hitbox", "tb_hitbox_idx")
-add_toggle(combat_page, "Triggerbot", "tb_enabled", function(on) if not on then release_fire() end end)
-add_toggle(combat_page, "Hold Mode", "tb_hold_mode", function(on) if not on then release_fire() end end)
-add_toggle(combat_page, "Team Check", "tb_team_check")
-add_toggle(combat_page, "Wall Check", "tb_wall_check")
-add_slider(combat_page, "Max Dist", "tb_max_dist", 50, 50, 1500)
-add_slider(combat_page, "Hit Chance %", "tb_hit_chance", 5, 0, 100)
-add_slider(combat_page, "Delay ms", "tb_reaction_ms", 10, 0, 250)
-add_slider(combat_page, "Tap Hold ms", "tb_tap_hold_ms", 10, 15, 200)
+add_section(combat_page, "sec_tb_target")
+add_toggle(combat_page, "tb_enabled", "tb_enabled", function(on) if not on then release_fire() end end)
+add_hitbox_selector(combat_page, "hitbox", "tb_hitbox_idx")
+add_toggle(combat_page, "team_check", "tb_team_check")
+add_toggle(combat_page, "wall_check", "tb_wall_check")
+add_slider(combat_page, "max_dist", "tb_max_dist", 50, 50, 1500)
 
-local tap_box = Instance.new("Frame")
-tap_box.LayoutOrder = next_order()
-tap_box.Size = UDim2.new(1, 0, 0, 216)
-tap_box.BackgroundColor3 = Color3.fromRGB(7, 7, 10)
-tap_box.ZIndex = 33
-tap_box.Parent = combat_page
-Instance.new("UICorner", tap_box).CornerRadius = UDim.new(0, 7)
-table.insert(alt_panels, tap_box)
+add_section(combat_page, "sec_tb_timing")
+add_toggle(combat_page, "tb_hold", "tb_hold_mode", function(on) if not on then release_fire() end end)
+add_slider(combat_page, "hit_chance", "tb_hit_chance", 5, 0, 100)
+add_slider(combat_page, "delay_ms", "tb_reaction_ms", 10, 0, 250)
+add_slider(combat_page, "tap_hold_ms", "tb_tap_hold_ms", 10, 15, 200)
 
-local coords_lbl = Instance.new("TextLabel")
-coords_lbl.Size = UDim2.new(1, -16, 0, 22)
-coords_lbl.Position = UDim2.fromOffset(8, 6)
-coords_lbl.BackgroundTransparency = 1
-coords_lbl.TextColor3 = Color3.fromRGB(164, 158, 144)
-coords_lbl.TextXAlignment = Enum.TextXAlignment.Left
-coords_lbl.Font = UI_FONT
-coords_lbl.TextSize = 11
-coords_lbl.ZIndex = 34
-coords_lbl.Parent = tap_box
-table.insert(dim_labels, coords_lbl)
-
-local pick_btn = Instance.new("TextButton")
-pick_btn.Size = UDim2.new(0.56, -10, 0, 30)
-pick_btn.Position = UDim2.fromOffset(8, 32)
-pick_btn.Text = "Pick Tap Pos"
-pick_btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-pick_btn.Font = UI_FONT
-pick_btn.TextSize = 12
-pick_btn.ZIndex = 34
-pick_btn.Parent = tap_box
-Instance.new("UICorner", pick_btn).CornerRadius = UDim.new(0, 6)
-table.insert(accent_btns, pick_btn)
-
-local test_btn = Instance.new("TextButton")
-test_btn.Size = UDim2.new(0.42, -10, 0, 30)
-test_btn.Position = UDim2.new(0.58, 2, 0, 32)
-test_btn.BackgroundColor3 = Color3.fromRGB(32, 142, 92)
-test_btn.Text = "Test Tap"
-test_btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-test_btn.Font = UI_FONT
-test_btn.TextSize = 12
-test_btn.ZIndex = 34
-test_btn.Parent = tap_box
-Instance.new("UICorner", test_btn).CornerRadius = UDim.new(0, 6)
+add_section(combat_page, "sec_tb_tap")
+local tap_box = Instance.new("Frame"); tap_box.LayoutOrder = next_order(); tap_box.Size = UDim2.new(1, 0, 0, 216); tap_box.BackgroundColor3 = Color3.fromRGB(7, 7, 10); tap_box.ZIndex = 33; tap_box.Parent = combat_page; Instance.new("UICorner", tap_box).CornerRadius = UDim.new(0, 7); table.insert(alt_panels, tap_box)
+local coords_lbl = Instance.new("TextLabel"); coords_lbl.Size = UDim2.new(1, -16, 0, 22); coords_lbl.Position = UDim2.fromOffset(8, 6); coords_lbl.BackgroundTransparency = 1; coords_lbl.TextColor3 = Color3.fromRGB(164, 158, 144); coords_lbl.TextXAlignment = Enum.TextXAlignment.Left; coords_lbl.Font = UI_FONT; coords_lbl.TextSize = 11; coords_lbl.ZIndex = 34; coords_lbl.Parent = tap_box; table.insert(dim_labels, coords_lbl)
+local pick_btn = Instance.new("TextButton"); pick_btn.Size = UDim2.new(0.56, -10, 0, 30); pick_btn.Position = UDim2.fromOffset(8, 32); pick_btn.Text = L("pick_tap"); pick_btn.TextColor3 = Color3.fromRGB(255, 255, 255); pick_btn.Font = UI_FONT; pick_btn.TextSize = 12; pick_btn.ZIndex = 34; pick_btn.Parent = tap_box; Instance.new("UICorner", pick_btn).CornerRadius = UDim.new(0, 6); table.insert(accent_btns, pick_btn)
+local test_btn = Instance.new("TextButton"); test_btn.Size = UDim2.new(0.42, -10, 0, 30); test_btn.Position = UDim2.new(0.58, 2, 0, 32); test_btn.BackgroundColor3 = Color3.fromRGB(32, 142, 92); test_btn.Text = L("test_fire"); test_btn.TextColor3 = Color3.fromRGB(255, 255, 255); test_btn.Font = UI_FONT; test_btn.TextSize = 12; test_btn.ZIndex = 34; test_btn.Parent = tap_box; Instance.new("UICorner", test_btn).CornerRadius = UDim.new(0, 6)
+local xy_holder = Instance.new("Frame"); xy_holder.Size = UDim2.new(1, -12, 0, 144); xy_holder.Position = UDim2.fromOffset(6, 68); xy_holder.BackgroundTransparency = 1; xy_holder.ZIndex = 33; xy_holder.Parent = tap_box; Instance.new("UIListLayout", xy_holder).Padding = UDim.new(0, 4)
+local sync_x, set_max_x = add_slider(xy_holder, "fire_x", "tb_fire_x", 5, 0, vw, nil)
+local sync_y, set_max_y = add_slider(xy_holder, "fire_y", "tb_fire_y", 5, 0, vh, nil)
+add_slider(xy_holder, "tap_y_off", "tb_pick_y_offset", 5, -250, 250, nil)
 
 local function refresh_marker()
-	local w, h = get_viewport()
-	CFG.tb_fire_x = math.clamp(CFG.tb_fire_x, 0, w)
-	CFG.tb_fire_y = math.clamp(CFG.tb_fire_y, 0, h)
-	marker.Position = UDim2.fromOffset(CFG.tb_fire_x, CFG.tb_fire_y)
-	coords_lbl.Text = string.format("Tap Pos: %d, %d (Y+%d) | %s", CFG.tb_fire_x, CFG.tb_fire_y, CFG.tb_pick_y_offset, STATE.last_input_mode)
+	local w, h = get_viewport(); set_max_x(w); set_max_y(h)
+	CFG.tb_fire_x = math.clamp(CFG.tb_fire_x, 0, w); CFG.tb_fire_y = math.clamp(CFG.tb_fire_y, 0, h)
+	marker.Position = UDim2.fromOffset(CFG.tb_fire_x, CFG.tb_fire_y); marker.Visible = not is_pc_control_mode()
+	coords_lbl.Text = string.format(L("tap_pos_fmt"), CFG.tb_fire_x, CFG.tb_fire_y, CFG.tb_pick_y_offset, is_pc_control_mode() and L("pc_mode") or L("mob_mode"))
 end
-
-local xy_holder = Instance.new("Frame")
-xy_holder.Size = UDim2.new(1, -12, 0, 144)
-xy_holder.Position = UDim2.fromOffset(6, 68)
-xy_holder.BackgroundTransparency = 1
-xy_holder.ZIndex = 33
-xy_holder.Parent = tap_box
-Instance.new("UIListLayout", xy_holder).Padding = UDim.new(0, 4)
-
-local sync_x = add_slider(xy_holder, "Fire X", "tb_fire_x", 5, 0, 4000, refresh_marker)
-local sync_y = add_slider(xy_holder, "Fire Y", "tb_fire_y", 5, 0, 4000, refresh_marker)
-add_slider(xy_holder, "Tap Y Offset", "tb_pick_y_offset", 5, -250, 250, refresh_marker)
 refresh_marker()
 
--- Aimbot
-add_toggle(aim_page, "Aimbot Enabled", "ab_enabled")
-add_toggle(aim_page, "Only With Tool", "ab_only_with_tool")
-add_hitbox_selector(aim_page, "Aim Part", "ab_hitbox_idx")
-add_toggle(aim_page, "Team Check", "ab_team_check")
-add_toggle(aim_page, "Wall Check", "ab_wall_check")
-add_toggle(aim_page, "Show FOV Circle", "ab_fov_visible")
-add_toggle(aim_page, "FOV Always Visible", "ab_fov_show_always")
-add_slider(aim_page, "FOV Radius px", "ab_fov_radius", 5, 30, 500, function()
-	fov_circle.Size = UDim2.fromOffset(CFG.ab_fov_radius * 2, CFG.ab_fov_radius * 2)
-end)
-add_slider(aim_page, "Pull Strength %", "ab_pull_strength", 1, 1, 100)
-add_slider(aim_page, "Prediction", "ab_predict", 0.01, 0, 0.25)
-add_slider(aim_page, "Max Dist", "ab_max_dist", 50, 50, 1500)
+add_section(aim_page, "sec_ab_target")
+add_toggle(aim_page, "ab_enabled", "ab_enabled"); add_toggle(aim_page, "ab_tool", "ab_only_with_tool"); add_hitbox_selector(aim_page, "aim_part", "ab_hitbox_idx"); add_toggle(aim_page, "team_check", "ab_team_check"); add_toggle(aim_page, "wall_check", "ab_wall_check"); add_slider(aim_page, "max_dist", "ab_max_dist", 50, 50, 1500)
+add_section(aim_page, "sec_ab_fov")
+add_toggle(aim_page, "fov_vis", "ab_fov_visible"); add_toggle(aim_page, "fov_always", "ab_fov_show_always"); add_slider(aim_page, "fov_rad", "ab_fov_radius", 5, 30, 500, function() fov_circle.Size = UDim2.fromOffset(CFG.ab_fov_radius * 2, CFG.ab_fov_radius * 2) end); add_slider(aim_page, "pull_str", "ab_pull_strength", 1, 1, 100); add_slider(aim_page, "predict", "ab_predict", 0.01, 0, 0.25)
 
--- Visuals
-add_toggle(visuals_page, "ESP Master", "wh_enabled")
-add_toggle(visuals_page, "ESP Theme Colors", "wh_theme_colors")
-add_toggle(visuals_page, "Sky Theme Color", "wh_sky_theme", function() apply_sky_theme() end)
-add_toggle(visuals_page, "Team Check", "wh_team_check")
-add_toggle(visuals_page, "Ignore Allies", "wh_ignore_allies")
-add_toggle(visuals_page, "Boxes", "wh_boxes")
-add_toggle(visuals_page, "Outline", "wh_outline")
-add_toggle(visuals_page, "Fill", "wh_fill")
-add_toggle(visuals_page, "Skeleton", "wh_skeleton")
-add_toggle(visuals_page, "Tracers (Bottom->Torso)", "wh_tracers")
-add_toggle(visuals_page, "Info HUD (Avatar+Team)", "wh_info_hud")
-add_toggle(visuals_page, "360 FOV Ring Arrows", "wh_radar_360")
-add_slider(visuals_page, "Max Dist", "wh_max_dist", 50, 50, 1500)
-
-local xh_row = Instance.new("Frame")
-xh_row.LayoutOrder = next_order()
-xh_row.Size = UDim2.new(1, 0, 0, 38)
-xh_row.BackgroundColor3 = Color3.fromRGB(15, 15, 19)
-xh_row.ZIndex = 33
-xh_row.Parent = visuals_page
-Instance.new("UICorner", xh_row).CornerRadius = UDim.new(0, 7)
-table.insert(row_frames, xh_row)
-
-local xh_lbl = Instance.new("TextLabel")
-xh_lbl.Size = UDim2.new(0.45, -8, 1, 0)
-xh_lbl.Position = UDim2.fromOffset(10, 0)
-xh_lbl.BackgroundTransparency = 1
-xh_lbl.Text = "Crosshair"
-xh_lbl.TextColor3 = Color3.fromRGB(250, 247, 240)
-xh_lbl.TextXAlignment = Enum.TextXAlignment.Left
-xh_lbl.Font = UI_FONT
-xh_lbl.TextSize = 12
-xh_lbl.ZIndex = 34
-xh_lbl.Parent = xh_row
-table.insert(all_text_labels, xh_lbl)
-
-local xh_cycle_btn = Instance.new("TextButton")
-xh_cycle_btn.Size = UDim2.new(0.5, -6, 0, 26)
-xh_cycle_btn.Position = UDim2.new(0.48, 0, 0.5, -13)
-xh_cycle_btn.Text = "Off"
-xh_cycle_btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-xh_cycle_btn.Font = UI_FONT
-xh_cycle_btn.TextSize = 11
-xh_cycle_btn.ZIndex = 34
-xh_cycle_btn.Parent = xh_row
-Instance.new("UICorner", xh_cycle_btn).CornerRadius = UDim.new(0, 6)
-table.insert(accent_btns, xh_cycle_btn)
+add_section(visuals_page, "sec_wh_esp")
+add_toggle(visuals_page, "wh_enabled", "wh_enabled"); add_toggle(visuals_page, "wh_theme", "wh_theme_colors"); add_toggle(visuals_page, "wh_sky", "wh_sky_theme", function() apply_sky_theme() end); add_toggle(visuals_page, "team_check", "wh_team_check"); add_toggle(visuals_page, "wh_allies", "wh_ignore_allies"); add_toggle(visuals_page, "wh_boxes", "wh_boxes"); add_toggle(visuals_page, "wh_outline", "wh_outline"); add_toggle(visuals_page, "wh_fill", "wh_fill"); add_toggle(visuals_page, "wh_skel", "wh_skeleton"); add_slider(visuals_page, "max_dist", "wh_max_dist", 50, 50, 1500)
+add_section(visuals_page, "sec_wh_hud")
+add_toggle(visuals_page, "wh_tracers", "wh_tracers"); add_toggle(visuals_page, "wh_hud", "wh_info_hud"); add_toggle(visuals_page, "wh_radar", "wh_radar_360")
+add_section(visuals_page, "sec_wh_xh")
+local xh_row = Instance.new("Frame"); xh_row.LayoutOrder = next_order(); xh_row.Size = UDim2.new(1, 0, 0, 38); xh_row.BackgroundColor3 = Color3.fromRGB(15, 15, 19); xh_row.ZIndex = 33; xh_row.Parent = visuals_page; Instance.new("UICorner", xh_row).CornerRadius = UDim.new(0, 7); table.insert(row_frames, xh_row)
+local xh_lbl = Instance.new("TextLabel"); xh_lbl.Size = UDim2.new(0.45, -8, 1, 0); xh_lbl.Position = UDim2.fromOffset(10, 0); xh_lbl.BackgroundTransparency = 1; xh_lbl.Text = L("xh_label"); xh_lbl.TextColor3 = Color3.fromRGB(250, 247, 240); xh_lbl.TextXAlignment = Enum.TextXAlignment.Left; xh_lbl.Font = UI_FONT; xh_lbl.TextSize = 12; xh_lbl.ZIndex = 34; xh_lbl.Parent = xh_row; table.insert(all_text_labels, xh_lbl)
+local xh_open_btn = Instance.new("TextButton"); xh_open_btn.Size = UDim2.new(0.5, -6, 0, 26); xh_open_btn.Position = UDim2.new(0.48, 0, 0.5, -13); xh_open_btn.Text = "Off ▾"; xh_open_btn.TextColor3 = Color3.fromRGB(255, 255, 255); xh_open_btn.Font = UI_FONT; xh_open_btn.TextSize = 11; xh_open_btn.ZIndex = 34; xh_open_btn.Parent = xh_row; Instance.new("UICorner", xh_open_btn).CornerRadius = UDim.new(0, 6); table.insert(accent_btns, xh_open_btn)
 
 local function sync_crosshair_ui()
 	local style_name = CROSSHAIR_STYLES[CFG.xh_style_idx] or "Off"
-	xh_cycle_btn.Text = style_name
-	crosshair_root.Size = UDim2.fromOffset(CFG.xh_size, CFG.xh_size)
+	xh_open_btn.Text = style_name .. " ▾"; crosshair_root.Size = UDim2.fromOffset(CFG.xh_size, CFG.xh_size)
 	local t = THEMES[CFG.theme] or THEMES.Obsidian
-	local col = CFG.xh_use_theme and t.neon or Color3.fromRGB(255, 255, 255)
-	build_crosshair(style_name, col)
+	build_crosshair(style_name, CFG.xh_use_theme and t.neon or Color3.fromRGB(255, 255, 255))
+	for i, b in ipairs(xh_style_btns) do local active = (CFG.xh_style_idx == i); b.BackgroundColor3 = active and t.accent or t.row; b.TextColor3 = active and Color3.fromRGB(255, 255, 255) or t.text_dim end
 end
 table.insert(STATE.sync_callbacks, sync_crosshair_ui)
-
-xh_cycle_btn.MouseButton1Click:Connect(function()
-	CFG.xh_style_idx = (CFG.xh_style_idx % #CROSSHAIR_STYLES) + 1
-	STATE.active_cfg = "Custom"
-	play_toggle_bubbles(true)
-	sync_crosshair_ui()
-end)
-
-add_slider(visuals_page, "Crosshair Size", "xh_size", 2, 20, 140, sync_crosshair_ui)
-add_toggle(visuals_page, "Crosshair Spin", "xh_spin")
-add_toggle(visuals_page, "Crosshair Neon Theme", "xh_use_theme", sync_crosshair_ui)
+xh_open_btn.MouseButton1Click:Connect(function() set_xh_menu_open(not STATE.xh_picker_open) end)
+for i, b in ipairs(xh_style_btns) do b.MouseButton1Click:Connect(function() CFG.xh_style_idx = i; STATE.active_cfg = "Custom"; play_toggle_bubbles(true); sync_crosshair_ui(); set_xh_menu_open(false) end) end
+add_slider(visuals_page, "xh_size", "xh_size", 2, 16, 90, sync_crosshair_ui); add_toggle(visuals_page, "xh_spin", "xh_spin"); add_toggle(visuals_page, "xh_theme", "xh_use_theme", sync_crosshair_ui)
 sync_crosshair_ui()
 
--- Configs
-local cfg_status = Instance.new("TextLabel")
-cfg_status.LayoutOrder = next_order()
-cfg_status.Size = UDim2.new(1, 0, 0, 32)
-cfg_status.BackgroundColor3 = Color3.fromRGB(7, 7, 10)
-cfg_status.TextColor3 = Color3.fromRGB(164, 158, 144)
-cfg_status.Font = UI_FONT
-cfg_status.TextSize = 12
-cfg_status.ZIndex = 33
-cfg_status.Parent = cfg_page
-Instance.new("UICorner", cfg_status).CornerRadius = UDim.new(0, 7)
-table.insert(alt_panels, cfg_status)
-table.insert(dim_labels, cfg_status)
-
+add_section(cfg_page, "sec_cfg_ui")
+cfg_status = Instance.new("TextLabel"); cfg_status.LayoutOrder = next_order(); cfg_status.Size = UDim2.new(1, 0, 0, 30); cfg_status.BackgroundColor3 = Color3.fromRGB(7, 7, 10); cfg_status.TextColor3 = Color3.fromRGB(164, 158, 144); cfg_status.Font = UI_FONT; cfg_status.TextSize = 11; cfg_status.ZIndex = 33; cfg_status.Parent = cfg_page; Instance.new("UICorner", cfg_status).CornerRadius = UDim.new(0, 7); table.insert(alt_panels, cfg_status); table.insert(dim_labels, cfg_status)
 local function refresh_cfg_status(msg)
-	cfg_status.Text = msg or string.format("ZENLE CFG: %s | Theme: %s | FS: %s", STATE.active_cfg, CFG.theme, has_fs() and "OK" or "RAM")
+	cfg_status.Text = msg or string.format(L("cfg_fmt"), STATE.active_cfg, CFG.cfg_autoload_enabled and CFG.cfg_autoload_name or "OFF", CFG.script_autoload_enabled and "ON" or "OFF")
 end
 refresh_cfg_status()
 
-local theme_row = Instance.new("Frame")
-theme_row.LayoutOrder = next_order()
-theme_row.Size = UDim2.new(1, 0, 0, 38)
-theme_row.BackgroundColor3 = Color3.fromRGB(15, 15, 19)
-theme_row.ZIndex = 33
-theme_row.Parent = cfg_page
-Instance.new("UICorner", theme_row).CornerRadius = UDim.new(0, 7)
-table.insert(row_frames, theme_row)
+local lang_switch_btn = Instance.new("TextButton"); lang_switch_btn.LayoutOrder = next_order(); lang_switch_btn.Size = UDim2.new(1, 0, 0, 34); lang_switch_btn.Text = L("lang_switch"); lang_switch_btn.TextColor3 = Color3.fromRGB(255, 255, 255); lang_switch_btn.Font = UI_FONT; lang_switch_btn.TextSize = 12; lang_switch_btn.ZIndex = 34; lang_switch_btn.Parent = cfg_page; Instance.new("UICorner", lang_switch_btn).CornerRadius = UDim.new(0, 7); table.insert(accent_btns, lang_switch_btn)
+lang_switch_btn.MouseButton1Click:Connect(function() CFG.lang = (CFG.lang == "ru") and "en" or "ru"; save_boot_state(); play_toggle_bubbles(true); refresh_all_ui() end)
 
+local theme_row = Instance.new("Frame"); theme_row.LayoutOrder = next_order(); theme_row.Size = UDim2.new(1, 0, 0, 36); theme_row.BackgroundColor3 = Color3.fromRGB(15, 15, 19); theme_row.ZIndex = 33; theme_row.Parent = cfg_page; Instance.new("UICorner", theme_row).CornerRadius = UDim.new(0, 7); table.insert(row_frames, theme_row)
 local theme_names = { "Ocean", "Crimson", "Emerald", "Void", "Obsidian" }
 local theme_btns = {}
 for i, t_name in ipairs(theme_names) do
-	local tb = Instance.new("TextButton")
-	tb.Size = UDim2.new(1 / #theme_names - 0.02, 0, 0, 26)
-	tb.Position = UDim2.new(0.01 + (i - 1) * (1 / #theme_names), 0, 0.5, -13)
-	tb.Text = t_name
-	tb.Font = UI_FONT
-	tb.TextSize = 10
-	tb.TextColor3 = Color3.fromRGB(255, 255, 255)
-	tb.ZIndex = 34
-	tb.Parent = theme_row
-	Instance.new("UICorner", tb).CornerRadius = UDim.new(0, 6)
-	theme_btns[t_name] = tb
-	tb.MouseButton1Click:Connect(function()
-		CFG.theme = t_name
-		play_toggle_bubbles(true)
-		refresh_all_ui()
-		refresh_cfg_status()
-	end)
+	local tb = Instance.new("TextButton"); tb.Size = UDim2.new(1 / #theme_names - 0.02, 0, 0, 26); tb.Position = UDim2.new(0.01 + (i - 1) * (1 / #theme_names), 0, 0.5, -13); tb.Text = t_name; tb.Font = UI_FONT; tb.TextSize = 10; tb.TextColor3 = Color3.fromRGB(255, 255, 255); tb.ZIndex = 34; tb.Parent = theme_row; Instance.new("UICorner", tb).CornerRadius = UDim.new(0, 6); theme_btns[t_name] = tb
+	tb.MouseButton1Click:Connect(function() CFG.theme = t_name; play_toggle_bubbles(true); refresh_all_ui(); refresh_cfg_status() end)
 end
 
-local function add_cfg_btn(parent, label, color, cb)
-	local b = Instance.new("TextButton")
-	b.LayoutOrder = next_order()
-	b.Size = UDim2.new(1, 0, 0, 36)
-	b.BackgroundColor3 = color
-	b.Text = label
-	b.TextColor3 = Color3.fromRGB(255, 255, 255)
-	b.Font = UI_FONT
-	b.TextSize = 12
-	b.ZIndex = 34
-	b.Parent = parent
-	Instance.new("UICorner", b).CornerRadius = UDim.new(0, 7)
-	b.MouseButton1Click:Connect(function()
-		cb()
-		refresh_cfg_status()
-	end)
+add_section(cfg_page, "sec_cfg_presets")
+local preset_row = Instance.new("Frame"); preset_row.LayoutOrder = next_order(); preset_row.Size = UDim2.new(1, 0, 0, 34); preset_row.BackgroundTransparency = 1; preset_row.ZIndex = 33; preset_row.Parent = cfg_page
+local p_legit = Instance.new("TextButton"); p_legit.Size = UDim2.new(0.49, 0, 1, 0); p_legit.BackgroundColor3 = Color3.fromRGB(36, 98, 168); p_legit.Text = "Preset: Legit"; p_legit.TextColor3 = Color3.fromRGB(255, 255, 255); p_legit.Font = UI_FONT; p_legit.TextSize = 12; p_legit.ZIndex = 34; p_legit.Parent = preset_row; Instance.new("UICorner", p_legit).CornerRadius = UDim.new(0, 7)
+local p_rage = Instance.new("TextButton"); p_rage.Size = UDim2.new(0.49, 0, 1, 0); p_rage.Position = UDim2.new(0.51, 0, 0, 0); p_rage.BackgroundColor3 = Color3.fromRGB(154, 38, 56); p_rage.Text = "Preset: Rage"; p_rage.TextColor3 = Color3.fromRGB(255, 255, 255); p_rage.Font = UI_FONT; p_rage.TextSize = 12; p_rage.ZIndex = 34; p_rage.Parent = preset_row; Instance.new("UICorner", p_rage).CornerRadius = UDim.new(0, 7)
+p_legit.MouseButton1Click:Connect(function() apply_preset("Legit"); play_toggle_bubbles(true); refresh_cfg_status() end)
+p_rage.MouseButton1Click:Connect(function() apply_preset("Rage"); play_toggle_bubbles(true); refresh_cfg_status() end)
+
+add_section(cfg_page, "sec_cfg_mgr")
+local mgr_card = Instance.new("Frame"); mgr_card.LayoutOrder = next_order(); mgr_card.Size = UDim2.new(1, 0, 0, 128); mgr_card.BackgroundColor3 = Color3.fromRGB(7, 7, 10); mgr_card.ZIndex = 33; mgr_card.Parent = cfg_page; Instance.new("UICorner", mgr_card).CornerRadius = UDim.new(0, 8); table.insert(alt_panels, mgr_card)
+
+local cfg_input = Instance.new("TextBox"); cfg_input.Size = UDim2.new(0.66, -10, 0, 32); cfg_input.Position = UDim2.fromOffset(8, 8); cfg_input.BackgroundColor3 = Color3.fromRGB(15, 15, 19); cfg_input.TextColor3 = Color3.fromRGB(250, 247, 240); cfg_input.PlaceholderText = L("cfg_placeholder"); cfg_input.Text = ""; cfg_input.ClearTextOnFocus = false; cfg_input.Font = UI_FONT; cfg_input.TextSize = 12; cfg_input.ZIndex = 34; cfg_input.Parent = mgr_card; Instance.new("UICorner", cfg_input).CornerRadius = UDim.new(0, 6); table.insert(row_frames, cfg_input)
+local cfg_save_btn = Instance.new("TextButton"); cfg_save_btn.Size = UDim2.new(0.32, -6, 0, 32); cfg_save_btn.Position = UDim2.new(0.68, 0, 0, 8); cfg_save_btn.Text = L("cfg_save"); cfg_save_btn.TextColor3 = Color3.fromRGB(255, 255, 255); cfg_save_btn.Font = UI_FONT; cfg_save_btn.TextSize = 12; cfg_save_btn.ZIndex = 34; cfg_save_btn.Parent = mgr_card; Instance.new("UICorner", cfg_save_btn).CornerRadius = UDim.new(0, 6); table.insert(accent_btns, cfg_save_btn)
+
+local cfg_dd_btn = Instance.new("TextButton"); cfg_dd_btn.Size = UDim2.new(1, -16, 0, 32); cfg_dd_btn.Position = UDim2.fromOffset(8, 48); cfg_dd_btn.BackgroundColor3 = Color3.fromRGB(15, 15, 19); cfg_dd_btn.TextColor3 = Color3.fromRGB(250, 247, 240); cfg_dd_btn.Font = UI_FONT; cfg_dd_btn.TextSize = 12; cfg_dd_btn.ZIndex = 35; cfg_dd_btn.Parent = mgr_card; Instance.new("UICorner", cfg_dd_btn).CornerRadius = UDim.new(0, 6); table.insert(row_frames, cfg_dd_btn)
+local cfg_dd_list = Instance.new("ScrollingFrame"); cfg_dd_list.Size = UDim2.new(1, -16, 0, 96); cfg_dd_list.Position = UDim2.fromOffset(8, 82); cfg_dd_list.BackgroundColor3 = Color3.fromRGB(11, 11, 15); cfg_dd_list.ScrollBarThickness = 3; cfg_dd_list.Visible = false; cfg_dd_list.ZIndex = 60; cfg_dd_list.Parent = mgr_card; Instance.new("UICorner", cfg_dd_list).CornerRadius = UDim.new(0, 6)
+Instance.new("UIListLayout", cfg_dd_list).Padding = UDim.new(0, 3)
+
+local btn_load = Instance.new("TextButton"); btn_load.Size = UDim2.new(0.32, -8, 0, 32); btn_load.Position = UDim2.fromOffset(8, 88); btn_load.BackgroundColor3 = Color3.fromRGB(36, 98, 168); btn_load.Text = L("cfg_load"); btn_load.TextColor3 = Color3.fromRGB(255, 255, 255); btn_load.Font = UI_FONT; btn_load.TextSize = 11; btn_load.ZIndex = 34; btn_load.Parent = mgr_card; Instance.new("UICorner", btn_load).CornerRadius = UDim.new(0, 6)
+local btn_overwrite = Instance.new("TextButton"); btn_overwrite.Size = UDim2.new(0.33, -6, 0, 32); btn_overwrite.Position = UDim2.new(0.335, 0, 0, 88); btn_overwrite.BackgroundColor3 = Color3.fromRGB(32, 118, 78); btn_overwrite.Text = L("cfg_overwrite"); btn_overwrite.TextColor3 = Color3.fromRGB(255, 255, 255); btn_overwrite.Font = UI_FONT; btn_overwrite.TextSize = 11; btn_overwrite.ZIndex = 34; btn_overwrite.Parent = mgr_card; Instance.new("UICorner", btn_overwrite).CornerRadius = UDim.new(0, 6)
+local btn_delete = Instance.new("TextButton"); btn_delete.Size = UDim2.new(0.32, -8, 0, 32); btn_delete.Position = UDim2.new(0.68, 0, 0, 88); btn_delete.BackgroundColor3 = Color3.fromRGB(154, 38, 56); btn_delete.Text = L("cfg_delete"); btn_delete.TextColor3 = Color3.fromRGB(255, 255, 255); btn_delete.Font = UI_FONT; btn_delete.TextSize = 11; btn_delete.ZIndex = 34; btn_delete.Parent = mgr_card; Instance.new("UICorner", btn_delete).CornerRadius = UDim.new(0, 6)
+
+local auto_card = Instance.new("Frame"); auto_card.LayoutOrder = next_order(); auto_card.Size = UDim2.new(1, 0, 0, 44); auto_card.BackgroundColor3 = Color3.fromRGB(15, 15, 19); auto_card.ZIndex = 33; auto_card.Parent = cfg_page; Instance.new("UICorner", auto_card).CornerRadius = UDim.new(0, 7); table.insert(row_frames, auto_card)
+local auto_lbl = Instance.new("TextLabel"); auto_lbl.Size = UDim2.new(0.34, -8, 1, 0); auto_lbl.Position = UDim2.fromOffset(10, 0); auto_lbl.BackgroundTransparency = 1; auto_lbl.Text = L("cfg_autoload_slot"); auto_lbl.TextColor3 = Color3.fromRGB(250, 247, 240); auto_lbl.TextXAlignment = Enum.TextXAlignment.Left; auto_lbl.Font = UI_FONT; auto_lbl.TextSize = 11; auto_lbl.ZIndex = 34; auto_lbl.Parent = auto_card; table.insert(all_text_labels, auto_lbl)
+local auto_dd_btn = Instance.new("TextButton"); auto_dd_btn.Size = UDim2.new(0.38, -6, 0, 28); auto_dd_btn.Position = UDim2.new(0.35, 0, 0.5, -14); auto_dd_btn.BackgroundColor3 = Color3.fromRGB(7, 7, 10); auto_dd_btn.TextColor3 = Color3.fromRGB(250, 247, 240); auto_dd_btn.Font = UI_FONT; auto_dd_btn.TextSize = 11; auto_dd_btn.ZIndex = 35; auto_dd_btn.Parent = auto_card; Instance.new("UICorner", auto_dd_btn).CornerRadius = UDim.new(0, 6); table.insert(alt_panels, auto_dd_btn)
+local auto_use_sel = Instance.new("TextButton"); auto_use_sel.Size = UDim2.new(0.25, -8, 0, 28); auto_use_sel.Position = UDim2.new(0.74, 0, 0.5, -14); auto_use_sel.Text = L("cfg_autoload_use_sel"); auto_use_sel.TextColor3 = Color3.fromRGB(255, 255, 255); auto_use_sel.Font = UI_FONT; auto_use_sel.TextSize = 10; auto_use_sel.ZIndex = 35; auto_use_sel.Parent = auto_card; Instance.new("UICorner", auto_use_sel).CornerRadius = UDim.new(0, 6); table.insert(accent_btns, auto_use_sel)
+
+local auto_dd_list = Instance.new("ScrollingFrame"); auto_dd_list.Size = UDim2.new(1, -16, 0, 92); auto_dd_list.Position = UDim2.fromOffset(8, 44); auto_dd_list.BackgroundColor3 = Color3.fromRGB(11, 11, 15); auto_dd_list.ScrollBarThickness = 3; auto_dd_list.Visible = false; auto_dd_list.ZIndex = 65; auto_dd_list.Parent = auto_card; Instance.new("UICorner", auto_dd_list).CornerRadius = UDim.new(0, 6)
+Instance.new("UIListLayout", auto_dd_list).Padding = UDim.new(0, 3)
+
+local function rebuild_cfg_dropdowns()
+	for _, ch in ipairs(cfg_dd_list:GetChildren()) do if ch:IsA("TextButton") then ch:Destroy() end end
+	for _, ch in ipairs(auto_dd_list:GetChildren()) do if ch:IsA("TextButton") then ch:Destroy() end end
+	local items = list_configs()
+	local t = THEMES[CFG.theme] or THEMES.Obsidian
+	if #items == 0 then
+		STATE.selected_cfg = ""; cfg_dd_btn.Text = L("cfg_select_empty") .. " ▾"; auto_dd_btn.Text = L("cfg_select_empty") .. " ▾"
+		cfg_dd_list.CanvasSize = UDim2.fromOffset(0, 0); auto_dd_list.CanvasSize = UDim2.fromOffset(0, 0); return
+	end
+	if not table.find(items, STATE.selected_cfg) then STATE.selected_cfg = items[1] end
+	if not table.find(items, CFG.cfg_autoload_name) then CFG.cfg_autoload_name = items[1] end
+	cfg_dd_btn.Text = STATE.selected_cfg .. " ▾"
+	auto_dd_btn.Text = CFG.cfg_autoload_name .. " ▾"
+	for _, name in ipairs(items) do
+		local b1 = Instance.new("TextButton"); b1.Size = UDim2.new(1, -6, 0, 25); b1.BackgroundColor3 = (name == STATE.selected_cfg) and t.accent or Color3.fromRGB(20, 20, 26); b1.Text = name; b1.TextColor3 = Color3.fromRGB(255, 255, 255); b1.Font = UI_FONT; b1.TextSize = 11; b1.ZIndex = 61; b1.Parent = cfg_dd_list; Instance.new("UICorner", b1).CornerRadius = UDim.new(0, 5)
+		b1.MouseButton1Click:Connect(function() STATE.selected_cfg = name; cfg_input.Text = name; STATE.cfg_dd_open = false; cfg_dd_list.Visible = false; rebuild_cfg_dropdowns() end)
+
+		local b2 = Instance.new("TextButton"); b2.Size = UDim2.new(1, -6, 0, 25); b2.BackgroundColor3 = (name == CFG.cfg_autoload_name) and t.accent or Color3.fromRGB(20, 20, 26); b2.Text = name; b2.TextColor3 = Color3.fromRGB(255, 255, 255); b2.Font = UI_FONT; b2.TextSize = 11; b2.ZIndex = 66; b2.Parent = auto_dd_list; Instance.new("UICorner", b2).CornerRadius = UDim.new(0, 5)
+		b2.MouseButton1Click:Connect(function() CFG.cfg_autoload_name = name; STATE.auto_dd_open = false; auto_dd_list.Visible = false; save_boot_state(); rebuild_cfg_dropdowns(); refresh_cfg_status(string.format(L("cfg_msg_autoload_set"), name)) end)
+	end
+	cfg_dd_list.CanvasSize = UDim2.fromOffset(0, #items * 28)
+	auto_dd_list.CanvasSize = UDim2.fromOffset(0, #items * 28)
 end
+STATE.refresh_cfg_dd = rebuild_cfg_dropdowns
+rebuild_cfg_dropdowns()
 
-add_cfg_btn(cfg_page, "Preset: Legit", Color3.fromRGB(36, 98, 168), function() apply_preset("Legit") end)
-add_cfg_btn(cfg_page, "Preset: Rage", Color3.fromRGB(154, 38, 56), function() apply_preset("Rage") end)
-add_cfg_btn(cfg_page, "Save Slot 1", Color3.fromRGB(32, 118, 78), function() save_slot("Slot1") end)
-add_cfg_btn(cfg_page, "Load Slot 1", Color3.fromRGB(28, 34, 46), function() load_slot("Slot1") end)
-add_cfg_btn(cfg_page, "Save Slot 2", Color3.fromRGB(32, 118, 78), function() save_slot("Slot2") end)
-add_cfg_btn(cfg_page, "Load Slot 2", Color3.fromRGB(28, 34, 46), function() load_slot("Slot2") end)
+add_toggle(cfg_page, "cfg_autoload_toggle", "cfg_autoload_enabled", function() save_boot_state(); refresh_cfg_status() end)
+add_toggle(cfg_page, "script_autoload_toggle", "script_autoload_enabled", function(on) save_boot_state(); if on then queue_script_autoload() end; refresh_cfg_status() end)
 
--- Test
-local equipped_lbl = Instance.new("TextLabel")
-equipped_lbl.LayoutOrder = next_order()
-equipped_lbl.Size = UDim2.new(1, 0, 0, 34)
-equipped_lbl.BackgroundColor3 = Color3.fromRGB(15, 15, 19)
-equipped_lbl.TextColor3 = Color3.fromRGB(110, 230, 175)
-equipped_lbl.Text = "Equipped: none"
-equipped_lbl.Font = UI_FONT
-equipped_lbl.TextSize = 12
-equipped_lbl.ZIndex = 33
-equipped_lbl.Parent = test_page
-Instance.new("UICorner", equipped_lbl).CornerRadius = UDim.new(0, 7)
-table.insert(row_frames, equipped_lbl)
-
-local tool_name_box = Instance.new("TextBox")
-tool_name_box.LayoutOrder = next_order()
-tool_name_box.Size = UDim2.new(1, 0, 0, 36)
-tool_name_box.BackgroundColor3 = Color3.fromRGB(7, 7, 10)
-tool_name_box.TextColor3 = Color3.fromRGB(240, 246, 255)
-tool_name_box.PlaceholderText = "Tool name (e.g. ZenleTestTool)"
-tool_name_box.PlaceholderColor3 = Color3.fromRGB(120, 134, 158)
-tool_name_box.Text = "ZenleTestTool"
-tool_name_box.ClearTextOnFocus = false
-tool_name_box.Font = UI_FONT
-tool_name_box.TextSize = 12
-tool_name_box.ZIndex = 34
-tool_name_box.Parent = test_page
-Instance.new("UICorner", tool_name_box).CornerRadius = UDim.new(0, 7)
-table.insert(alt_panels, tool_name_box)
-
-local test_status = Instance.new("TextLabel")
-test_status.LayoutOrder = next_order()
-test_status.Size = UDim2.new(1, 0, 0, 34)
-test_status.BackgroundColor3 = Color3.fromRGB(7, 7, 10)
-test_status.TextColor3 = Color3.fromRGB(165, 215, 255)
-test_status.Text = "Tool Status: waiting"
-test_status.Font = UI_FONT
-test_status.TextSize = 12
-test_status.ZIndex = 33
-test_status.Parent = test_page
-Instance.new("UICorner", test_status).CornerRadius = UDim.new(0, 7)
-table.insert(alt_panels, test_status)
-table.insert(dim_labels, test_status)
-
-local function add_test_btn(label, color, cb)
-	local b = Instance.new("TextButton")
-	b.LayoutOrder = next_order()
-	b.Size = UDim2.new(1, 0, 0, 38)
-	b.BackgroundColor3 = color
-	b.Text = label
-	b.TextColor3 = Color3.fromRGB(255, 255, 255)
-	b.Font = UI_FONT
-	b.TextSize = 12
-	b.ZIndex = 34
-	b.Parent = test_page
-	Instance.new("UICorner", b).CornerRadius = UDim.new(0, 7)
-	b.MouseButton1Click:Connect(function()
-		cb()
-	end)
-end
-
-add_test_btn("Give Test Tool (Equip)", Color3.fromRGB(36, 98, 168), function()
-	local ok, msg = give_test_tool(true, tool_name_box.Text)
-	test_status.Text = ok and ("OK: " .. msg) or ("ERR: " .. msg)
+cfg_dd_btn.MouseButton1Click:Connect(function() STATE.cfg_dd_open = not STATE.cfg_dd_open; STATE.auto_dd_open = false; cfg_dd_list.Visible = STATE.cfg_dd_open; auto_dd_list.Visible = false; if STATE.cfg_dd_open then rebuild_cfg_dropdowns() end end)
+auto_dd_btn.MouseButton1Click:Connect(function() STATE.auto_dd_open = not STATE.auto_dd_open; STATE.cfg_dd_open = false; auto_dd_list.Visible = STATE.auto_dd_open; cfg_dd_list.Visible = false; if STATE.auto_dd_open then rebuild_cfg_dropdowns() end end)
+auto_use_sel.MouseButton1Click:Connect(function()
+	if STATE.selected_cfg ~= "" then CFG.cfg_autoload_name = STATE.selected_cfg; save_boot_state(); play_toggle_bubbles(true); rebuild_cfg_dropdowns(); refresh_cfg_status(string.format(L("cfg_msg_autoload_set"), STATE.selected_cfg)) end
 end)
 
-add_test_btn("Give Test Tool (Backpack)", Color3.fromRGB(32, 118, 78), function()
-	local ok, msg = give_test_tool(false, tool_name_box.Text)
-	test_status.Text = ok and ("OK: " .. msg) or ("ERR: " .. msg)
-end)
+cfg_save_btn.MouseButton1Click:Connect(function() local ok, msg = save_named_cfg(cfg_input.Text, false); play_toggle_bubbles(ok); refresh_cfg_status(msg); rebuild_cfg_dropdowns() end)
+btn_load.MouseButton1Click:Connect(function() local ok, msg = load_named_cfg(STATE.selected_cfg); play_toggle_bubbles(ok); refresh_cfg_status(msg) end)
+btn_overwrite.MouseButton1Click:Connect(function() local target = (sanitize_cfg_name(cfg_input.Text) ~= "") and cfg_input.Text or STATE.selected_cfg; local ok, msg = save_named_cfg(target, true); play_toggle_bubbles(ok); refresh_cfg_status(msg); rebuild_cfg_dropdowns() end)
+btn_delete.MouseButton1Click:Connect(function() if STATE.selected_cfg == "" then refresh_cfg_status(L("cfg_select_empty")); return end; set_confirm_open(true, "delete_cfg") end)
 
-add_test_btn("Remove Test Tools", Color3.fromRGB(134, 42, 54), function()
-	local n = clear_test_tools(tool_name_box.Text)
-	test_status.Text = string.format("Removed: %d", n)
+table.insert(STATE.lang_callbacks, function()
+	title.Text = L("title"); confirm_no.Text = L("confirm_no"); refresh_confirm_texts()
+	lang_title.Text = L("lang_title"); lang_sub.Text = L("lang_sub"); pick_btn.Text = L("pick_tap"); test_btn.Text = L("test_fire")
+	xh_lbl.Text = L("xh_label"); xh_menu_title.Text = L("select_xh"); lang_switch_btn.Text = L("lang_switch")
+	cfg_input.PlaceholderText = L("cfg_placeholder"); cfg_save_btn.Text = L("cfg_save"); btn_load.Text = L("cfg_load")
+	btn_overwrite.Text = L("cfg_overwrite"); btn_delete.Text = L("cfg_delete"); auto_lbl.Text = L("cfg_autoload_slot"); auto_use_sel.Text = L("cfg_autoload_use_sel")
+	refresh_marker(); refresh_cfg_status(); rebuild_cfg_dropdowns()
 end)
 
 table.insert(STATE.theme_callbacks, function(t)
-	win.BackgroundColor3 = t.bg
-	win_stroke.Color = t.stroke
-	hdr.BackgroundColor3 = t.hdr
-	hdr_stroke.Color = t.accent_dim
-	close_btn.BackgroundColor3 = t.panel_alt
-	close_btn.TextColor3 = t.text
-	title.TextColor3 = t.text
-	island.BackgroundColor3 = t.bg_deep
-	island_lbl.TextColor3 = t.text
-	island_stroke.Color = t.accent
-	tab_orb.BackgroundColor3 = t.neon
-	tab_orb_stroke.Color = t.accent
-	tab_orb_pip.BackgroundColor3 = t.bg_deep
-	fov_stroke.Color = t.fov
-	marker.BackgroundColor3 = t.neon
-	marker_stroke.Color = t.accent
-	marker_txt.TextColor3 = t.neon
-	for _, bar in ipairs(neon_bars) do
-		bar.BackgroundColor3 = t.neon
-	end
-	for _, p in ipairs(page_panels) do
-		p.BackgroundColor3 = t.panel
-		local st = p:FindFirstChildOfClass("UIStroke")
-		if st then st.Color = t.stroke end
-	end
+	win.BackgroundColor3 = t.bg; win_stroke.Color = t.stroke; confirm_box.BackgroundColor3 = t.bg; confirm_stroke.Color = t.accent
+	lang_modal.BackgroundColor3 = t.bg; lang_stroke.Color = t.accent; splash_logo.BackgroundColor3 = t.bg_deep; splash_stroke.Color = t.neon
+	xh_menu.BackgroundColor3 = t.bg; xh_menu_stroke.Color = t.neon; xh_menu_title.TextColor3 = t.text
+	hdr.BackgroundColor3 = t.hdr; hdr_stroke.Color = t.accent_dim; min_btn.BackgroundColor3 = t.panel_alt; min_btn.TextColor3 = t.text; title.TextColor3 = t.text
+	island.BackgroundColor3 = t.bg_deep; island_lbl.TextColor3 = t.text; island_stroke.Color = t.accent
+	tab_morph_pill.BackgroundColor3 = t.accent
+	fov_stroke.Color = t.fov; marker.BackgroundColor3 = t.neon; marker_stroke.Color = t.accent; marker_txt.TextColor3 = t.neon
+	for _, bar in ipairs(neon_bars) do bar.BackgroundColor3 = t.neon end
+	for _, p in ipairs(page_panels) do p.BackgroundColor3 = t.panel; local st = p:FindFirstChildOfClass("UIStroke"); if st then st.Color = t.stroke end end
 	for _, ap in ipairs(alt_panels) do ap.BackgroundColor3 = t.panel_alt end
 	for _, r in ipairs(row_frames) do r.BackgroundColor3 = t.row end
+	for _, sh in ipairs(section_headers) do sh.TextColor3 = t.neon end
 	for _, lbl in ipairs(all_text_labels) do lbl.TextColor3 = t.text end
 	for _, dl in ipairs(dim_labels) do dl.TextColor3 = t.text_dim end
 	for _, b in ipairs(accent_btns) do b.BackgroundColor3 = t.accent end
 	for _, tr in ipairs(slider_tracks) do tr.BackgroundColor3 = t.panel_alt end
 	for _, fl in ipairs(slider_fills) do fl.BackgroundColor3 = t.accent end
 	for _, kb in ipairs(slider_knobs) do kb.BackgroundColor3 = t.neon end
-	for k, b in pairs(tab_btns) do
-		b.BackgroundColor3 = pages[k].Visible and t.accent or t.row
-		b.TextColor3 = pages[k].Visible and Color3.fromRGB(255, 255, 255) or t.text_dim
-	end
-	for k, tb in pairs(theme_btns) do
-		tb.BackgroundColor3 = (CFG.theme == k) and t.accent or t.panel_alt
-		tb.TextColor3 = (CFG.theme == k) and Color3.fromRGB(255, 255, 255) or t.text_dim
-	end
+	for k, b in pairs(tab_btns) do b.TextColor3 = pages[k].Visible and Color3.fromRGB(255, 255, 255) or t.text_dim end
+	for k, tb in pairs(theme_btns) do tb.BackgroundColor3 = (CFG.theme == k) and t.accent or t.panel_alt; tb.TextColor3 = (CFG.theme == k) and Color3.fromRGB(255, 255, 255) or t.text_dim end
 	sync_crosshair_ui()
 end)
-apply_theme_ui()
+apply_lang_ui(); apply_theme_ui()
 
 task.spawn(function()
-	while gui.Parent do
+	while gui.Parent and not STATE.unloaded do
 		local t = THEMES[CFG.theme] or THEMES.Obsidian
-		TweenService:Create(island_stroke, TweenInfo.new(1.1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
-			Transparency = 0.08,
-			Color = t.neon,
-		}):Play()
-		for _, bar in ipairs(neon_bars) do
-			TweenService:Create(bar, TweenInfo.new(1.1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
-				BackgroundTransparency = 0.08,
-			}):Play()
-		end
+		TweenService:Create(island_stroke, TweenInfo.new(1.1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), { Transparency = 0.08, Color = t.neon }):Play()
+		for _, bar in ipairs(neon_bars) do TweenService:Create(bar, TweenInfo.new(1.1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), { BackgroundTransparency = 0.08 }):Play() end
 		task.wait(1.15)
-		TweenService:Create(island_stroke, TweenInfo.new(1.1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
-			Transparency = 0.48,
-			Color = t.accent,
-		}):Play()
-		for _, bar in ipairs(neon_bars) do
-			TweenService:Create(bar, TweenInfo.new(1.1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
-				BackgroundTransparency = 0.42,
-			}):Play()
-		end
+		TweenService:Create(island_stroke, TweenInfo.new(1.1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), { Transparency = 0.48, Color = t.accent }):Play()
+		for _, bar in ipairs(neon_bars) do TweenService:Create(bar, TweenInfo.new(1.1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), { BackgroundTransparency = 0.42 }):Play() end
 		task.wait(1.15)
 	end
 end)
 
--- Выбор точки тапа (учёт реального GuiInset + UserInputService)
-local picker_overlay = Instance.new("TextButton")
-picker_overlay.Size = UDim2.fromScale(1, 1)
-picker_overlay.Position = UDim2.fromOffset(0, 0)
-picker_overlay.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-picker_overlay.BackgroundTransparency = 0.76
-picker_overlay.Text = "КОСНИСЬ КНОПКИ ОГНЯ НА ЭКРАНЕ"
-picker_overlay.TextColor3 = Color3.fromRGB(255, 208, 96)
-picker_overlay.Font = UI_FONT
-picker_overlay.TextSize = 20
-picker_overlay.ZIndex = 60
-picker_overlay.Visible = false
-picker_overlay.Parent = gui
+local picker_overlay = Instance.new("TextButton"); picker_overlay.Size = UDim2.fromScale(1, 1); picker_overlay.Position = UDim2.fromOffset(0, 0); picker_overlay.BackgroundColor3 = Color3.fromRGB(0, 0, 0); picker_overlay.BackgroundTransparency = 0.76; picker_overlay.Text = L("pick_prompt"); picker_overlay.TextColor3 = Color3.fromRGB(255, 208, 96); picker_overlay.Font = UI_FONT; picker_overlay.TextSize = 20; picker_overlay.ZIndex = 60; picker_overlay.Visible = false; picker_overlay.Parent = gui
+table.insert(STATE.lang_callbacks, function() picker_overlay.Text = L("pick_prompt") end)
 
 local function resolve_tap_coords(input)
-	local w, h = get_viewport()
-	local top_inset = GuiService:GetGuiInset()
-	local pos = input and input.Position or Vector3.zero
-	local x, y = pos.X, pos.Y
-
-	if math.abs(y) < 1 and typeof(UserInputService.GetMouseLocation) == "function" then
-		local ml = UserInputService:GetMouseLocation()
-		x, y = ml.X, ml.Y
-	elseif gui.IgnoreGuiInset and y < (h - top_inset.Y) and top_inset.Y > 0 and input.UserInputType == Enum.UserInputType.MouseButton1 then
-		y += top_inset.Y
-	end
-
+	local w, h = get_viewport(); local top_inset = GuiService:GetGuiInset(); local abs_size = picker_overlay.AbsoluteSize
+	local scale_x, scale_y = (abs_size.X > 0) and (w / abs_size.X) or 1, (abs_size.Y > 0) and (h / abs_size.Y) or 1
+	local pos = input and input.Position or Vector3.zero; local x, y = pos.X * scale_x, pos.Y * scale_y
+	if input and input.UserInputType == Enum.UserInputType.MouseButton1 and typeof(UserInputService.GetMouseLocation) == "function" then local ml = UserInputService:GetMouseLocation(); x, y = ml.X, ml.Y
+	elseif not gui.IgnoreGuiInset and top_inset.Y > 0 then y += top_inset.Y end
 	return math.clamp(x, 0, w), math.clamp(y, 0, h)
 end
 
-pick_btn.MouseButton1Click:Connect(function()
-	release_fire()
-	STATE.picking_tap = true
-	picker_overlay.Visible = true
-	marker.Visible = false
-end)
-
+pick_btn.MouseButton1Click:Connect(function() release_fire(); STATE.picking_tap = true; picker_overlay.Visible = true; marker.Visible = false end)
 picker_overlay.InputBegan:Connect(function(input)
 	if not STATE.picking_tap then return end
 	if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
 		local raw_x, raw_y = resolve_tap_coords(input)
-		CFG.tb_fire_x = math.floor(raw_x + 0.5)
-		CFG.tb_fire_y = math.floor(raw_y + CFG.tb_pick_y_offset + 0.5)
-
-		STATE.picking_tap = false
-		picker_overlay.Visible = false
-		marker.Visible = true
-		play_toggle_bubbles(true)
-		sync_x()
-		sync_y()
-		refresh_marker()
+		CFG.tb_fire_x = math.floor(raw_x + 0.5); CFG.tb_fire_y = math.floor(raw_y + CFG.tb_pick_y_offset + 0.5)
+		STATE.picking_tap = false; picker_overlay.Visible = false; play_toggle_bubbles(true); sync_x(); sync_y(); refresh_marker()
 	end
 end)
+test_btn.MouseButton1Click:Connect(function() tap_fire(CFG.tb_fire_x, CFG.tb_fire_y, CFG.tb_tap_hold_ms); refresh_marker() end)
 
-test_btn.MouseButton1Click:Connect(function()
-	tap_fire(CFG.tb_fire_x, CFG.tb_fire_y, CFG.tb_tap_hold_ms)
-	refresh_marker()
-end)
-
--- Пулы ESP
 local line_pool, esp_pool, arrow_pool = {}, {}, {}
 local line_used, esp_used, arrow_used = 0, 0, 0
 
 local function draw_line(p1, p2, color, thickness, zindex)
-	line_used += 1
-	local f = line_pool[line_used]
-	if not f then
-		f = Instance.new("Frame")
-		f.BorderSizePixel = 0
-		f.AnchorPoint = Vector2.new(0.5, 0.5)
-		f.Parent = esp_layer
-		line_pool[line_used] = f
-	end
-	local dx, dy = p2.X - p1.X, p2.Y - p1.Y
-	local len = math.sqrt(dx * dx + dy * dy)
+	line_used += 1; local f = line_pool[line_used]
+	if not f then f = Instance.new("Frame"); f.BorderSizePixel = 0; f.AnchorPoint = Vector2.new(0.5, 0.5); f.Parent = esp_layer; line_pool[line_used] = f end
+	local dx, dy = p2.X - p1.X, p2.Y - p1.Y; local len = math.sqrt(dx * dx + dy * dy)
 	if len < 1 then f.Visible = false; return end
-	f.Position = UDim2.fromOffset((p1.X + p2.X) * 0.5, (p1.Y + p2.Y) * 0.5)
-	f.Size = UDim2.fromOffset(len, thickness or 1.5)
-	f.Rotation = math.deg(math.atan2(dy, dx))
-	f.BackgroundColor3 = color
-	f.BackgroundTransparency = 0.25
-	f.ZIndex = zindex or 1
-	f.Visible = true
+	f.Position = UDim2.fromOffset((p1.X + p2.X) * 0.5, (p1.Y + p2.Y) * 0.5); f.Size = UDim2.fromOffset(len, thickness or 1.5); f.Rotation = math.deg(math.atan2(dy, dx)); f.BackgroundColor3 = color; f.BackgroundTransparency = 0.25; f.ZIndex = zindex or 1; f.Visible = true
 end
 
 local function get_esp_card()
-	esp_used += 1
-	local card = esp_pool[esp_used]
+	esp_used += 1; local card = esp_pool[esp_used]
 	if not card then
-		local box = Instance.new("Frame")
-		box.BackgroundTransparency = 1
-		box.BorderSizePixel = 0
-		box.ZIndex = 2
-		box.Parent = esp_layer
-		local stroke = Instance.new("UIStroke")
-		stroke.Thickness = 1.5
-		stroke.Parent = box
-		local hud = Instance.new("Frame")
-		hud.AnchorPoint = Vector2.new(0.5, 1)
-		hud.Size = UDim2.fromOffset(176, 28)
-		hud.BackgroundColor3 = Color3.fromRGB(6, 6, 8)
-		hud.BackgroundTransparency = 0.2
-		hud.BorderSizePixel = 0
-		hud.ZIndex = 4
-		hud.Parent = esp_layer
-		Instance.new("UICorner", hud).CornerRadius = UDim.new(0, 5)
-		local hud_stroke = Instance.new("UIStroke")
-		hud_stroke.Thickness = 1.2
-		hud_stroke.Parent = hud
-		local avatar = Instance.new("ImageLabel")
-		avatar.Size = UDim2.fromOffset(22, 22)
-		avatar.Position = UDim2.fromOffset(3, 3)
-		avatar.BackgroundTransparency = 1
-		avatar.Parent = hud
-		Instance.new("UICorner", avatar).CornerRadius = UDim.new(1, 0)
-		local info = Instance.new("TextLabel")
-		info.Size = UDim2.new(1, -30, 1, 0)
-		info.Position = UDim2.fromOffset(28, 0)
-		info.BackgroundTransparency = 1
-		info.TextXAlignment = Enum.TextXAlignment.Left
-		info.Font = UI_FONT
-		info.TextSize = 10
-		info.TextColor3 = Color3.fromRGB(250, 247, 240)
-		info.Parent = hud
-		card = { box = box, stroke = stroke, hud = hud, hud_stroke = hud_stroke, avatar = avatar, info = info }
-		esp_pool[esp_used] = card
+		local box = Instance.new("Frame"); box.BackgroundTransparency = 1; box.BorderSizePixel = 0; box.ZIndex = 2; box.Parent = esp_layer
+		local stroke = Instance.new("UIStroke"); stroke.Thickness = 1.5; stroke.Parent = box
+		local hud = Instance.new("Frame"); hud.AnchorPoint = Vector2.new(0.5, 1); hud.Size = UDim2.fromOffset(176, 28); hud.BackgroundColor3 = Color3.fromRGB(6, 6, 8); hud.BackgroundTransparency = 0.2; hud.BorderSizePixel = 0; hud.ZIndex = 4; hud.Parent = esp_layer; Instance.new("UICorner", hud).CornerRadius = UDim.new(0, 5)
+		local hud_stroke = Instance.new("UIStroke"); hud_stroke.Thickness = 1.2; hud_stroke.Parent = hud
+		local avatar = Instance.new("ImageLabel"); avatar.Size = UDim2.fromOffset(22, 22); avatar.Position = UDim2.fromOffset(3, 3); avatar.BackgroundTransparency = 1; avatar.Parent = hud; Instance.new("UICorner", avatar).CornerRadius = UDim.new(1, 0)
+		local info = Instance.new("TextLabel"); info.Size = UDim2.new(1, -30, 1, 0); info.Position = UDim2.fromOffset(28, 0); info.BackgroundTransparency = 1; info.TextXAlignment = Enum.TextXAlignment.Left; info.Font = UI_FONT; info.TextSize = 10; info.TextColor3 = Color3.fromRGB(250, 247, 240); info.Parent = hud
+		card = { box = box, stroke = stroke, hud = hud, hud_stroke = hud_stroke, avatar = avatar, info = info }; esp_pool[esp_used] = card
 	end
 	return card
 end
 
--- Крупная стрелка-контур строго на круге FOV (без заливки)
 local function draw_ring_arrow_outline(center, angle_rad, ring_radius, color)
-	arrow_used += 1
-	local frame = arrow_pool[arrow_used]
+	arrow_used += 1; local frame = arrow_pool[arrow_used]
 	if not frame then
-		frame = Instance.new("Frame")
-		frame.Size = UDim2.fromOffset(26, 26)
-		frame.AnchorPoint = Vector2.new(0.5, 0.5)
-		frame.BackgroundTransparency = 1
-		frame.ZIndex = 16
-		frame.Parent = esp_layer
-
-		local leg1 = Instance.new("Frame")
-		leg1.Name = "Leg1"
-		leg1.AnchorPoint = Vector2.new(0.5, 0.5)
-		leg1.Position = UDim2.new(0.5, -5, 0.5, 0)
-		leg1.Size = UDim2.fromOffset(2.4, 18)
-		leg1.Rotation = 32
-		leg1.BorderSizePixel = 0
-		leg1.Parent = frame
-		Instance.new("UICorner", leg1).CornerRadius = UDim.new(1, 0)
-
-		local leg2 = Instance.new("Frame")
-		leg2.Name = "Leg2"
-		leg2.AnchorPoint = Vector2.new(0.5, 0.5)
-		leg2.Position = UDim2.new(0.5, 5, 0.5, 0)
-		leg2.Size = UDim2.fromOffset(2.4, 18)
-		leg2.Rotation = -32
-		leg2.BorderSizePixel = 0
-		leg2.Parent = frame
-		Instance.new("UICorner", leg2).CornerRadius = UDim.new(1, 0)
+		frame = Instance.new("Frame"); frame.Size = UDim2.fromOffset(32, 32); frame.AnchorPoint = Vector2.new(0.5, 0.5); frame.BackgroundTransparency = 1; frame.ZIndex = 16; frame.Parent = esp_layer
+		local l = Instance.new("Frame"); l.Name = "LeftArm"; l.AnchorPoint = Vector2.new(0.5, 0.5); l.Position = UDim2.new(0.5, -6.5, 0.5, 1.5); l.Size = UDim2.fromOffset(4.2, 22); l.Rotation = 35; l.BorderSizePixel = 0; l.Parent = frame; Instance.new("UICorner", l).CornerRadius = UDim.new(1, 0)
+		local r = Instance.new("Frame"); r.Name = "RightArm"; r.AnchorPoint = Vector2.new(0.5, 0.5); r.Position = UDim2.new(0.5, 6.5, 0.5, 1.5); r.Size = UDim2.fromOffset(4.2, 22); r.Rotation = -35; r.BorderSizePixel = 0; r.Parent = frame; Instance.new("UICorner", r).CornerRadius = UDim.new(1, 0)
 		arrow_pool[arrow_used] = frame
 	end
-
-	local r = math.max(12, ring_radius)
-	frame.Position = UDim2.fromOffset(center.X + math.cos(angle_rad) * r, center.Y + math.sin(angle_rad) * r)
-	frame.Rotation = math.deg(angle_rad) + 90
-	local leg1 = frame:FindFirstChild("Leg1")
-	local leg2 = frame:FindFirstChild("Leg2")
-	if leg1 then leg1.BackgroundColor3 = color end
-	if leg2 then leg2.BackgroundColor3 = color end
-	frame.Visible = true
+	local rad = math.max(12, ring_radius)
+	frame.Position = UDim2.fromOffset(center.X + math.cos(angle_rad) * rad, center.Y + math.sin(angle_rad) * rad); frame.Rotation = math.deg(angle_rad) + 90
+	local l, r = frame:FindFirstChild("LeftArm"), frame:FindFirstChild("RightArm")
+	if l then l.BackgroundColor3 = color end; if r then r.BackgroundColor3 = color end; frame.Visible = true
 end
 
 local function get_avatar(plr)
 	if STATE.avatars[plr.UserId] then return STATE.avatars[plr.UserId] end
 	STATE.avatars[plr.UserId] = ""
-	task.spawn(function()
-		local ok, url = pcall(function()
-			return Players:GetUserThumbnailAsync(plr.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size48x48)
-		end)
-		if ok and url then STATE.avatars[plr.UserId] = url end
-	end)
+	task.spawn(function() local ok, url = pcall(function() return Players:GetUserThumbnailAsync(plr.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size48x48) end); if ok and url then STATE.avatars[plr.UserId] = url end end)
 	return ""
 end
 
-local function get_ping_ms()
-	local ping = 0
-	pcall(function()
-		local item = Stats.Network.ServerStatsItem["Data Ping"]
-		if item then ping = math.floor(item:GetValue() + 0.5) end
-	end)
-	return ping
-end
-
 local function is_visible(origin, target_pos, char)
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	local ignore = {}
-	if LocalPlayer.Character then table.insert(ignore, LocalPlayer.Character) end
-	if char then table.insert(ignore, char) end
+	local params = RaycastParams.new(); params.FilterType = Enum.RaycastFilterType.Exclude
+	local ignore = {}; if LocalPlayer.Character then table.insert(ignore, LocalPlayer.Character) end; if char then table.insert(ignore, char) end
 	params.FilterDescendantsInstances = ignore
 	local hit = Workspace:Raycast(origin, target_pos - origin, params)
-	if not hit then return true end
-	return char ~= nil and hit.Instance:IsDescendantOf(char)
+	return (not hit) or (char ~= nil and hit.Instance:IsDescendantOf(char))
 end
 
 local function part_matches_hitbox(part, mode_name)
@@ -1975,115 +1305,72 @@ local function part_matches_hitbox(part, mode_name)
 	local n = string.lower(part.Name)
 	if mode_name == "Any" then return true end
 	if mode_name == "Head" then return string.find(n, "head", 1, true) ~= nil end
-	if mode_name == "Torso" then
-		return n == "humanoidrootpart" or string.find(n, "torso", 1, true) ~= nil or string.find(n, "chest", 1, true) ~= nil
-	end
+	if mode_name == "Torso" then return n == "humanoidrootpart" or string.find(n, "torso", 1, true) ~= nil or string.find(n, "chest", 1, true) ~= nil end
 	return false
 end
 
 local function get_aim_part(char, mode_name)
-	if mode_name == "Head" then
-		return char:FindFirstChild("Head") or char:FindFirstChild("HumanoidRootPart")
-	end
-	if mode_name == "Torso" then
-		return char:FindFirstChild("HumanoidRootPart") or char:FindFirstChild("UpperTorso") or char:FindFirstChild("Torso")
-	end
+	if mode_name == "Head" then return char:FindFirstChild("Head") or char:FindFirstChild("HumanoidRootPart") end
+	if mode_name == "Torso" then return char:FindFirstChild("HumanoidRootPart") or char:FindFirstChild("UpperTorso") or char:FindFirstChild("Torso") end
 	return char:FindFirstChild("HumanoidRootPart") or char:FindFirstChild("Head")
 end
 
 local function crosshair_enemy()
-	Camera = Workspace.CurrentCamera
-	if not Camera then return nil end
-	local vp = Camera.ViewportSize
-	local ray = Camera:ViewportPointToRay(vp.X * 0.5, vp.Y * 0.5)
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = LocalPlayer.Character and { LocalPlayer.Character } or {}
+	Camera = Workspace.CurrentCamera; if not Camera then return nil end
+	local vp = Camera.ViewportSize; local ray = Camera:ViewportPointToRay(vp.X * 0.5, vp.Y * 0.5)
+	local params = RaycastParams.new(); params.FilterType = Enum.RaycastFilterType.Exclude; params.FilterDescendantsInstances = LocalPlayer.Character and { LocalPlayer.Character } or {}
 	local res = Workspace:Raycast(ray.Origin, ray.Direction * CFG.tb_max_dist, params)
 	if not res or not res.Instance then return nil end
-	local mdl = res.Instance:FindFirstAncestorOfClass("Model")
-	local plr = mdl and Players:GetPlayerFromCharacter(mdl)
+	local mdl = res.Instance:FindFirstAncestorOfClass("Model"); local plr = mdl and Players:GetPlayerFromCharacter(mdl)
 	if not plr or plr == LocalPlayer then return nil end
-	local is_team = select(1, get_team_info(plr))
-	if CFG.tb_team_check and is_team then return nil end
+	if CFG.tb_team_check and select(1, get_team_info(plr)) then return nil end
 	if not part_matches_hitbox(res.Instance, HITBOX_MODES[CFG.tb_hitbox_idx] or "Any") then return nil end
 	if CFG.tb_wall_check and not is_visible(Camera.CFrame.Position, res.Position, mdl) then return nil end
 	return plr
 end
 
 local BONES = {
-	{ "Head", "UpperTorso" }, { "UpperTorso", "LowerTorso" },
-	{ "UpperTorso", "LeftUpperArm" }, { "LeftUpperArm", "LeftLowerArm" },
-	{ "UpperTorso", "RightUpperArm" }, { "RightUpperArm", "RightLowerArm" },
-	{ "LowerTorso", "LeftUpperLeg" }, { "LeftUpperLeg", "LeftLowerLeg" },
+	{ "Head", "UpperTorso" }, { "UpperTorso", "LowerTorso" }, { "UpperTorso", "LeftUpperArm" }, { "LeftUpperArm", "LeftLowerArm" },
+	{ "UpperTorso", "RightUpperArm" }, { "RightUpperArm", "RightLowerArm" }, { "LowerTorso", "LeftUpperLeg" }, { "LeftUpperLeg", "LeftLowerLeg" },
 	{ "LowerTorso", "RightUpperLeg" }, { "RightUpperLeg", "RightLowerLeg" },
 }
 
 gui.Destroying:Connect(function()
 	release_fire()
 	if STATE.orig_lighting then
-		Lighting.Ambient = STATE.orig_lighting.Ambient
-		Lighting.OutdoorAmbient = STATE.orig_lighting.OutdoorAmbient
-		Lighting.ColorShift_Top = STATE.orig_lighting.ColorShift_Top
-		Lighting.FogColor = STATE.orig_lighting.FogColor
+		local o = STATE.orig_lighting
+		Lighting.Ambient, Lighting.OutdoorAmbient, Lighting.ColorShift_Top, Lighting.FogColor, Lighting.ClockTime, Lighting.Brightness = o.Ambient, o.OutdoorAmbient, o.ColorShift_Top, o.FogColor, o.ClockTime, o.Brightness
 	end
+	if STATE.sky_cc then pcall(function() STATE.sky_cc:Destroy() end) end
 	pcall(function() sound_folder:Destroy() end)
 end)
 
 local fps_accum, fps_frames, fps_value = 0, 0, 60
-local ping_accum, ping_value = 0, 0
 
 RunService.RenderStepped:Connect(function(dt)
-	Camera = Workspace.CurrentCamera
-	if not Camera then return end
-	local vp = Camera.ViewportSize
-	local center = Vector2.new(vp.X * 0.5, vp.Y * 0.5)
-	local now = os.clock() * 1000
+	if STATE.unloaded then return end
+	Camera = Workspace.CurrentCamera; if not Camera then return end
+	local vp = Camera.ViewportSize; local center = Vector2.new(vp.X * 0.5, vp.Y * 0.5); local now = os.clock() * 1000
 	local theme_obj = THEMES[CFG.theme] or THEMES.Obsidian
 
-	fps_accum += dt
-	fps_frames += 1
-	if fps_accum >= 0.4 then
-		fps_value = math.clamp(math.floor(fps_frames / fps_accum + 0.5), 1, 999)
-		fps_accum, fps_frames = 0, 0
-	end
-
-	ping_accum += dt
-	if ping_accum >= 1.0 then
-		ping_value = get_ping_ms()
-		ping_accum = 0
-	end
+	fps_accum += dt; fps_frames += 1
+	if fps_accum >= 0.4 then fps_value = math.clamp(math.floor(fps_frames / fps_accum + 0.5), 1, 999); fps_accum, fps_frames = 0, 0 end
 
 	local eq_tool = get_equipped_tool()
-	equipped_lbl.Text = eq_tool and ("Equipped: " .. eq_tool.Name) or "Equipped: none"
-
 	crosshair_root.Position = UDim2.fromOffset(center.X, center.Y)
-	if crosshair_root.Visible then
-		if CFG.xh_spin then
-			STATE.xh_angle = (STATE.xh_angle + dt * 95) % 360
-			crosshair_root.Rotation = STATE.xh_angle
-		else
-			STATE.xh_angle = 0
-			crosshair_root.Rotation = 0
-		end
-	end
+	if crosshair_root.Visible then STATE.xh_angle = CFG.xh_spin and ((STATE.xh_angle + dt * 95) % 360) or 0; crosshair_root.Rotation = STATE.xh_angle end
 
 	line_used, esp_used, arrow_used = 0, 0, 0
 	fov_circle.Visible = CFG.ab_fov_visible and (CFG.ab_fov_show_always or CFG.ab_enabled)
-	fov_circle.Position = UDim2.fromOffset(center.X, center.Y)
-	fov_circle.Size = UDim2.fromOffset(CFG.ab_fov_radius * 2, CFG.ab_fov_radius * 2)
+	fov_circle.Position = UDim2.fromOffset(center.X, center.Y); fov_circle.Size = UDim2.fromOffset(CFG.ab_fov_radius * 2, CFG.ab_fov_radius * 2)
 
 	local my_hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
 	local tool_ok = (not CFG.ab_only_with_tool) or (eq_tool ~= nil)
-	local best_aim_pos = nil
-	local best_fov_dist = CFG.ab_fov_radius
-	local enemy_count = 0
+	local best_aim_pos, best_fov_dist, enemy_count = nil, CFG.ab_fov_radius, 0
 
 	for _, plr in ipairs(Players:GetPlayers()) do
 		if plr ~= LocalPlayer and plr.Character then
-			local char = plr.Character
-			local hrp = char:FindFirstChild("HumanoidRootPart")
-			local hum = char:FindFirstChildOfClass("Humanoid")
+			local char = plr.Character; local hrp = char:FindFirstChild("HumanoidRootPart"); local hum = char:FindFirstChildOfClass("Humanoid")
 			if hrp and hum and hum.Health > 0 then
 				local is_team, team_name, team_color = get_team_info(plr)
 				local vis_color = CFG.wh_theme_colors and theme_obj.neon or team_color
@@ -2094,70 +1381,38 @@ RunService.RenderStepped:Connect(function(dt)
 				if CFG.ab_enabled and tool_ok and dist <= CFG.ab_max_dist and not (CFG.ab_team_check and is_team) then
 					local aim_part = get_aim_part(char, HITBOX_MODES[CFG.ab_hitbox_idx] or "Head")
 					if aim_part then
-						local vel = aim_part.AssemblyLinearVelocity
-						local pred_pos = aim_part.Position + (vel * math.clamp(CFG.ab_predict, 0, 0.25))
+						local pred_pos = aim_part.Position + (aim_part.AssemblyLinearVelocity * math.clamp(CFG.ab_predict, 0, 0.25))
 						local sp, on_scr = Camera:WorldToViewportPoint(pred_pos)
 						if on_scr and sp.Z > 0 then
 							local d_fov = (Vector2.new(sp.X, sp.Y) - center).Magnitude
-							if d_fov <= best_fov_dist and (not CFG.ab_wall_check or is_visible(Camera.CFrame.Position, pred_pos, char)) then
-								best_fov_dist = d_fov
-								best_aim_pos = pred_pos
-							end
+							if d_fov <= best_fov_dist and (not CFG.ab_wall_check or is_visible(Camera.CFrame.Position, pred_pos, char)) then best_fov_dist = d_fov; best_aim_pos = pred_pos end
 						end
 					end
 				end
 
-				local skip_visual = (CFG.wh_team_check and is_team) or (CFG.wh_ignore_allies and is_friend)
-				if CFG.wh_enabled and dist <= CFG.wh_max_dist and not skip_visual then
+				if CFG.wh_enabled and dist <= CFG.wh_max_dist and not ((CFG.wh_team_check and is_team) or (CFG.wh_ignore_allies and is_friend)) then
 					local pos, on_screen = Camera:WorldToViewportPoint(hrp.Position)
 					if on_screen and pos.Z > 0 then
-						local h = math.clamp(2300 / pos.Z, 22, 260)
-						local w = h * 0.56
-						local bx, by = pos.X - w * 0.5, pos.Y - h * 0.5
-
+						local bh = math.clamp(2300 / pos.Z, 22, 260); local bw = bh * 0.56; local bx, by = pos.X - bw * 0.5, pos.Y - bh * 0.5
 						local card = get_esp_card()
-						card.box.Visible = CFG.wh_boxes or CFG.wh_fill
-						card.box.Position = UDim2.fromOffset(bx, by)
-						card.box.Size = UDim2.fromOffset(w, h)
-						card.box.BackgroundColor3 = vis_color
-						card.box.BackgroundTransparency = CFG.wh_fill and 0.84 or 1
-						card.stroke.Enabled = CFG.wh_boxes
-						card.stroke.Color = vis_color
-
-						if CFG.wh_outline then
-							draw_line(Vector2.new(bx - 1, by - 1), Vector2.new(bx + w + 1, by - 1), Color3.new(0, 0, 0), 3, 1)
-							draw_line(Vector2.new(bx - 1, by + h + 1), Vector2.new(bx + w + 1, by + h + 1), Color3.new(0, 0, 0), 3, 1)
-						end
-
+						card.box.Visible = CFG.wh_boxes or CFG.wh_fill; card.box.Position = UDim2.fromOffset(bx, by); card.box.Size = UDim2.fromOffset(bw, bh)
+						card.box.BackgroundColor3 = vis_color; card.box.BackgroundTransparency = CFG.wh_fill and 0.84 or 1; card.stroke.Enabled = CFG.wh_boxes; card.stroke.Color = vis_color
+						if CFG.wh_outline then draw_line(Vector2.new(bx - 1, by - 1), Vector2.new(bx + bw + 1, by - 1), Color3.new(0, 0, 0), 3, 1); draw_line(Vector2.new(bx - 1, by + bh + 1), Vector2.new(bx + bw + 1, by + bh + 1), Color3.new(0, 0, 0), 3, 1) end
 						if CFG.wh_info_hud then
-							card.hud.Visible = true
-							card.hud.Position = UDim2.fromOffset(pos.X, by - 6)
-							card.hud.BackgroundColor3 = theme_obj.bg_deep
-							card.hud_stroke.Color = vis_color
-							card.avatar.Image = get_avatar(plr)
-							card.info.TextColor3 = vis_color
-							card.info.Text = string.format("%s | %.0fm\n[%s]", plr.DisplayName, dist, team_name)
-						else
-							card.hud.Visible = false
-						end
-
+							card.hud.Visible = true; card.hud.Position = UDim2.fromOffset(pos.X, by - 6); card.hud.BackgroundColor3 = theme_obj.bg_deep; card.hud_stroke.Color = vis_color
+							card.avatar.Image = get_avatar(plr); card.info.TextColor3 = vis_color; card.info.Text = string.format("%s | %.0fm\n[%s]", plr.DisplayName, dist, team_name)
+						else card.hud.Visible = false end
 						if CFG.wh_tracers then
 							local torso = char:FindFirstChild("UpperTorso") or char:FindFirstChild("Torso") or hrp
 							local tp, t_vis = Camera:WorldToViewportPoint(torso.Position)
-							if t_vis and tp.Z > 0 then
-								draw_line(Vector2.new(center.X, vp.Y), Vector2.new(tp.X, tp.Y), vis_color, 1.5, 1)
-							end
+							if t_vis and tp.Z > 0 then draw_line(Vector2.new(center.X, vp.Y), Vector2.new(tp.X, tp.Y), vis_color, 1.5, 1) end
 						end
-
 						if CFG.wh_skeleton then
 							for _, b in ipairs(BONES) do
 								local pA, pB = char:FindFirstChild(b[1]), char:FindFirstChild(b[2])
 								if pA and pB then
-									local sA, vA = Camera:WorldToViewportPoint(pA.Position)
-									local sB, vB = Camera:WorldToViewportPoint(pB.Position)
-									if vA and vB and sA.Z > 0 and sB.Z > 0 then
-										draw_line(Vector2.new(sA.X, sA.Y), Vector2.new(sB.X, sB.Y), vis_color, 1.5, 2)
-									end
+									local sA, vA = Camera:WorldToViewportPoint(pA.Position); local sB, vB = Camera:WorldToViewportPoint(pB.Position)
+									if vA and vB and sA.Z > 0 and sB.Z > 0 then draw_line(Vector2.new(sA.X, sA.Y), Vector2.new(sB.X, sB.Y), vis_color, 1.5, 2) end
 								end
 							end
 						end
@@ -2174,42 +1429,38 @@ RunService.RenderStepped:Connect(function(dt)
 	for i = esp_used + 1, #esp_pool do esp_pool[i].box.Visible = false; esp_pool[i].hud.Visible = false end
 	for i = arrow_used + 1, #arrow_pool do arrow_pool[i].Visible = false end
 
-	local tb_tag = CFG.tb_enabled and "TB" or "-"
-	local ab_tag = (CFG.ab_enabled and tool_ok) and "AB" or "-"
-	island_lbl.Text = string.format("ZENLE • %s/%s • %dE • %d FPS • %dms", tb_tag, ab_tag, enemy_count, fps_value, ping_value)
+	island_lbl.Text = string.format("ZENLE • %s/%s • %s • %dE • %d FPS", CFG.tb_enabled and "TB" or "-", (CFG.ab_enabled and tool_ok) and "AB" or "-", is_pc_control_mode() and "PC" or "MOB", enemy_count, fps_value)
 	island_dot.BackgroundColor3 = (CFG.tb_enabled or (CFG.ab_enabled and tool_ok)) and theme_obj.neon or Color3.fromRGB(110, 118, 132)
 
-	if best_aim_pos then
-		local target_cf = CFrame.lookAt(Camera.CFrame.Position, best_aim_pos)
-		local alpha = math.clamp((CFG.ab_pull_strength / 100) * math.min(1, dt * 14), 0.03, 0.85)
-		Camera.CFrame = Camera.CFrame:Lerp(target_cf, alpha)
-	end
+	if best_aim_pos then Camera.CFrame = Camera.CFrame:Lerp(CFrame.lookAt(Camera.CFrame.Position, best_aim_pos), math.clamp((CFG.ab_pull_strength / 100) * math.min(1, dt * 14), 0.03, 0.85)) end
 
-	if not CFG.tb_enabled or STATE.picking_tap then
-		release_fire()
-		STATE.armed_at = nil
-		return
-	end
+	if not CFG.tb_enabled or STATE.picking_tap then release_fire(); STATE.armed_at = nil; return end
 	local hit = crosshair_enemy()
-	if not hit then
-		release_fire()
-		STATE.armed_at = nil
-		return
-	end
+	if not hit then release_fire(); STATE.armed_at = nil; return end
 	if not STATE.armed_at then STATE.armed_at = now + CFG.tb_reaction_ms; return end
 	if now < STATE.armed_at then return end
 
 	if CFG.tb_hold_mode then
-		if (math.random() * 100) <= CFG.tb_hit_chance then
-			begin_fire(CFG.tb_fire_x, CFG.tb_fire_y)
-		else
-			release_fire()
-		end
+		if (math.random() * 100) <= CFG.tb_hit_chance then begin_fire(CFG.tb_fire_x, CFG.tb_fire_y) else release_fire() end
 	elseif (now - STATE.last_shot) >= CFG.tb_cooldown_ms then
-		if (math.random() * 100) <= CFG.tb_hit_chance then
-			tap_fire(CFG.tb_fire_x, CFG.tb_fire_y, CFG.tb_tap_hold_ms)
-		end
-		STATE.last_shot = now
-		STATE.armed_at = nil
+		if (math.random() * 100) <= CFG.tb_hit_chance then tap_fire(CFG.tb_fire_x, CFG.tb_fire_y, CFG.tb_tap_hold_ms) end
+		STATE.last_shot = now; STATE.armed_at = nil
 	end
 end)
+
+local boot = load_boot_state()
+if boot then
+	if boot.lang == "ru" or boot.lang == "en" then CFG.lang = boot.lang end
+	CFG.cfg_autoload_enabled = (boot.cfg_autoload_enabled == true)
+	if type(boot.cfg_autoload_name) == "string" and boot.cfg_autoload_name ~= "" then CFG.cfg_autoload_name = boot.cfg_autoload_name end
+	CFG.script_autoload_enabled = (boot.script_autoload_enabled == true)
+	if CFG.cfg_autoload_enabled and CFG.cfg_autoload_name ~= "" then
+		load_named_cfg(CFG.cfg_autoload_name)
+	end
+	refresh_all_ui()
+	queue_script_autoload()
+	STATE.lang_open = false
+	set_menu_open(true)
+else
+	task.spawn(play_intro_sequence)
+end
